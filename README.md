@@ -98,6 +98,8 @@ delhi-heat-map/
 └── README.md
 ```
 
+Built with AI coding assistance; data pipeline, validation checks, and interpretation reviewed and verified.
+
 ## Licence
 
 - **Code:** MIT License (see [LICENSE](LICENSE)).
