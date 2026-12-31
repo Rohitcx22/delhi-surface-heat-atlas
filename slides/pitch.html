@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delhi Summer Heat Map — 20-Slide Pitch Deck</title>
+  <meta name="description" content="20-slide pitch and technical walkthrough of the open-source Delhi Summer Heat Map (2022–2026)." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d7191c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23fdae61'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23ffffbf'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --navy: #0f172a;
+      --slate: #1e293b;
+      --text: #18212b;
+      --muted: #52606d;
+      --border: #dfe4ea;
+      --hot: #d7191c;
+      --cool: #2c7bb6;
+      --green: #1b7837;
+      --amber: #d97706;
+      --warn-bg: #fff8e6;
+      --warn-border: #f0cf7a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b1120;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Viewport stage */
+    .stage {
+      position: fixed;
+      inset: 0 0 52px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .deck-scaler {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 56px 56px 56px;
+      overflow: hidden;
+    }
+
+    .slide.is-active {
+      display: flex;
+    }
+
+    .slide-light {
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .slide-dark {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 62%, #24344d 100%);
+      color: #f8fafc;
+    }
+
+    .slide-inner {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slide-num-tag {
+      position: absolute;
+      bottom: 18px;
+      right: 26px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.55;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography */
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cool);
+      margin-bottom: -6px;
+    }
+    .eyebrow.light { color: #93c5fd; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--navy);
+    }
+    .slide-title.white { color: #ffffff; }
+
+    .slide-footnote {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Cover & Closing */
+    .slide-cover .slide-inner {
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+    }
+
+    .cover-pill {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+    }
+
+    .cover-title {
+      margin: 0;
+      font-size: 68px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    .closing-title {
+      margin: 0;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+
+    .cover-sub {
+      margin: 0;
+      max-width: 820px;
+      font-size: 24px;
+      line-height: 1.4;
+      color: #cbd5e1;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+    }
+
+    .cover-bar {
+      width: 340px;
+      height: 8px;
+      border-radius: 999px;
+      margin-top: 10px;
+      background: linear-gradient(90deg, #2c7bb6, #abd9e9, #ffffbf, #fdae61, #d7191c);
+    }
+
+    .closing-footer {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* Layout Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .two-col.equal { grid-template-columns: 1fr 1fr; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .compact-top { margin-top: 4px; }
+
+    /* Cards */
+    .card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .hero-card {
+      border-radius: 16px;
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #ffffff;
+    }
+    .hero-hot {
+      background: linear-gradient(145deg, #b30000 0%, #d7191c 58%, #f46d43 100%);
+    }
+    .hero-num {
+      font-size: 76px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .hero-label {
+      font-size: 21px;
+      font-weight: 700;
+      margin: 12px 0 10px 0;
+    }
+    .hero-note {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .mini-card, .panel-card, .info-tile {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .mini-card h3, .panel-card h3, .info-tile h3 {
+      margin: 0 0 8px 0;
+      font-size: 19px;
+      font-weight: 750;
+      color: var(--navy);
+    }
+    .mini-card p, .panel-card p, .info-tile p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.48;
+      color: #334155;
+    }
+    .panel-lead { margin-bottom: 10px !important; font-weight: 500; }
+    .panel-note { margin-top: 12px !important; font-size: 13.5px !important; color: var(--muted) !important; }
+
+    .top-amber { border-top: 5px solid var(--amber); }
+    .top-blue { border-top: 5px solid var(--cool); }
+    .top-green { border-top: 5px solid var(--green); }
+    .top-red { border-top: 5px solid var(--hot); }
+
+    .accent-blue { border-top: 5px solid var(--cool); }
+    .accent-green { border-top: 5px solid var(--green); }
+    .accent-amber { border-top: 5px solid var(--amber); }
+    .accent-red { border-top: 5px solid var(--hot); }
+
+    .tile-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-dark {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 28px 26px;
+      text-align: left;
+    }
+    .stat-dark.small { padding: 20px 22px; text-align: left; }
+    .stat-dark h3 { margin: 8px 0 6px 0; font-size: 19px; color: #ffffff; }
+    .stat-dark p { margin: 0; font-size: 15px; line-height: 1.45; color: #cbd5e1; }
+
+    .big-stat {
+      font-size: 56px;
+      font-weight: 850;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+    }
+    .hot-grad { color: #fb7185; }
+    .green-grad { color: #4ade80; }
+    .amber-grad { color: #fbbf24; }
+    .stat-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin: 8px 0 10px 0;
+    }
+
+    .big-inline {
+      font-size: 46px;
+      font-weight: 850;
+      color: var(--navy);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      font-size: 28px;
+      font-weight: 850;
+      color: #fdae61;
+    }
+
+    .zone-chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(215, 25, 28, 0.35);
+      color: #fecaca;
+    }
+
+    /* Lists & formulas */
+    .clean-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 15px;
+      line-height: 1.42;
+      color: #334155;
+    }
+
+    .formula-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+    .formula-box.big-eq {
+      text-align: center;
+      padding: 16px 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .formula-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      color: #0f172a;
+    }
+    .slide-dark code {
+      color: #fde68a;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .inline-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .inline-metrics > div {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .im-val { display: block; font-size: 26px; font-weight: 800; color: var(--hot); }
+    .im-lbl { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Tables */
+    .deck-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 15px;
+    }
+    .deck-table.compact { font-size: 13.5px; border-radius: 8px; }
+    .deck-table th {
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .deck-table.compact th { padding: 8px 10px; font-size: 11px; }
+    .deck-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    .deck-table.compact td { padding: 8px 10px; }
+    .deck-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tbl-sub { font-size: 11.5px; color: var(--muted); }
+
+    .pill-green {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: #dcfce7; color: #166534; font-weight: 700; font-size: 12.5px;
+    }
+    .pill-blue {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 12.5px;
+    }
+
+    /* Charts, diagrams & maps */
+    .diagram-box, .chart-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .chart-card.tall { padding: 10px 18px; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+
+    .map-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .map-frame img {
+      max-width: 100%;
+      max-height: 490px;
+      width: auto;
+      height: auto;
+      display: block;
+    }
+
+    .takeaway-strip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--cool);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      line-height: 1.44;
+      color: #1e293b;
+    }
+
+    /* Persistence bar */
+    .persist-bar-wrap { margin: 8px 0 6px 0; }
+    .persist-bar {
+      display: flex;
+      height: 58px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .seg-never { background: #2c7bb6; }
+    .seg-some { background: #64748b; }
+    .seg-four { background: #ff7f00; }
+    .seg-five { background: #b30000; }
+    .persist-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+
+    /* Limitations cards */
+    .limit-card {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 6px solid var(--amber);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+    .limit-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      color: #451a03;
+    }
+    .limit-card p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.48;
+      color: #5c4308;
+    }
+
+    /* Bottom presenter toolbar */
+    .toolbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 52px;
+      background: #0f172a;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      color: #e2e8f0;
+      z-index: 1000;
+    }
+    .progress-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 52px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      z-index: 1001;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, #2c7bb6, #fdae61, #d7191c);
+      transition: width 0.2s ease;
+    }
+    .tb-group { display: flex; align-items: center; gap: 8px; }
+    .tb-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tb-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .tb-counter { font-size: 13px; font-weight: 700; min-width: 58px; text-align: center; font-variant-numeric: tabular-nums; }
+    .tb-title { font-size: 13px; color: #94a3b8; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Speaker notes drawer */
+    .notes-drawer {
+      position: fixed;
+      left: 20px;
+      right: 20px;
+      bottom: 62px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #f1f5f9;
+      z-index: 1100;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .notes-drawer[hidden] { display: none; }
+    .notes-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #93c5fd; margin-bottom: 4px; }
+    .notes-text { margin: 0; font-size: 14.5px; line-height: 1.5; }
+
+    /* Grid overview dialog */
+    .grid-modal {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      width: min(960px, 92vw);
+      max-height: 82vh;
+      padding: 0;
+    }
+    .grid-modal::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .grid-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .grid-head h2 { margin: 0; font-size: 18px; }
+    .grid-body {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      padding: 16px; overflow-y: auto; max-height: calc(82vh - 60px);
+    }
+    .grid-item {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .grid-item:hover, .grid-item.is-current { background: rgba(59, 130, 246, 0.35); border-color: #60a5fa; }
+    .grid-num { font-size: 11px; font-weight: 700; color: #93c5fd; margin-bottom: 3px; }
+    .grid-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+
+    /* Print to 20-page 16:9 widescreen PDF (1280×720 = 13.3333in × 7.5in at 96dpi) */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { overflow: visible; background: #ffffff; height: auto; }
+      .stage { position: static; display: block; height: auto; overflow: visible; }
+      .deck-scaler { transform: none !important; width: 1280px; height: auto; box-shadow: none; border-radius: 0; overflow: visible; }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1280px;
+        height: 720px;
+        padding: 48px 56px 56px 56px;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .toolbar, .progress-track, .notes-drawer, .grid-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div id="deck-scaler" class="deck-scaler">
+      <section class="slide slide-dark slide-cover" data-slide="1" aria-label="Slide 1: Cover: Delhi Summer Heat Map"><div class="slide-inner">
+          <div class="cover-pill">Open-Source Civic Climate Project • 2022–2026</div>
+          <h1 class="cover-title">Delhi Summer Heat Map</h1>
+          <p class="cover-sub">Which parts of Delhi have the hottest surfaces in summer — and how is that related to green cover?</p>
+          <div class="badge-row">
+            <span class="badge">252 Delhi Areas</span>
+            <span class="badge">151 Landsat Scenes</span>
+            <span class="badge">$0 Total Cost</span>
+            <span class="badge">MIT + CC BY 4.0</span>
+          </div>
+          <div class="cover-bar"></div>
+        </div><div class="slide-num-tag">1 / 20</div></section><section class="slide slide-light" data-slide="2" aria-label="Slide 2: The Problem: Uneven Summer Heat"><div class="slide-inner">
+          <div class="eyebrow">01 • Why This Matters</div>
+          <h2 class="slide-title">One City Temperature Hides a Massive Gap</h2>
+          <div class="two-col">
+            <div class="hero-card hero-hot">
+              <div class="hero-num">9.20 °C</div>
+              <div class="hero-label">Gap between Delhi's coolest &amp; hottest wards</div>
+              <p class="hero-note"><strong>W197 Patpar Ganj: 38.61 °C</strong> vs. <strong>W126 Isapur: 47.81 °C</strong> (5-year Apr–Jun mean daytime surface temperature).</p>
+            </div>
+            <div class="card-stack">
+              <div class="mini-card">
+                <h3>Weather stations aren't enough</h3>
+                <p>Daily forecasts report air temperature from a handful of stations (like Safdarjung or Palam) — hiding block-by-block contrasts between tree-lined colonies, industrial belts, and bare fields.</p>
+              </div>
+              <div class="mini-card">
+                <h3>Residents need local evidence</h3>
+                <p>Without open, ward-level maps, communities and students cannot easily see which parts of Delhi stay persistently hot every summer.</p>
+              </div>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">2 / 20</div></section><section class="slide slide-light" data-slide="3" aria-label="Slide 3: Who It&#x27;s Built For"><div class="slide-inner">
+          <div class="eyebrow">02 • Audience &amp; Mission</div>
+          <h2 class="slide-title">Built for Four Everyday Audiences</h2>
+          <div class="grid-4">
+            <div class="info-tile accent-blue">
+              <div class="tile-tag">Residents</div>
+              <h3>Check your ward</h3>
+              <p>Search any neighborhood in seconds, see its heat rank and green cover, and share a direct link with neighbors.</p>
+            </div>
+            <div class="info-tile accent-green">
+              <div class="tile-tag">Students</div>
+              <h3>Learn open GIS</h3>
+              <p>Every script is commented for beginners — cloud masking, NDVI, multi-year persistence, and Leaflet maps.</p>
+            </div>
+            <div class="info-tile accent-amber">
+              <div class="tile-tag">Local Groups</div>
+              <h3>Ground-truth action</h3>
+              <p>Identify wards with low green cover and repeat top-20% heat spots to guide community tree-care discussions.</p>
+            </div>
+            <div class="info-tile accent-red">
+              <div class="tile-tag">City Planners</div>
+              <h3>Transparent baseline</h3>
+              <p>Download clean CSV data for all 252 areas — with open licences and explicit caveats ready for deeper studies.</p>
+            </div>
+          </div>
+          <p class="slide-footnote">No login, no paywall, no black-box scores: every dataset and formula is openly reproducible.</p>
+        </div><div class="slide-num-tag">3 / 20</div></section><section class="slide slide-dark" data-slide="4" aria-label="Slide 4: The Headline Answer"><div class="slide-inner">
+          <div class="eyebrow light">03 • Key Findings at a Glance</div>
+          <h2 class="slide-title white">What Five Summers of Data Reveal</h2>
+          <div class="grid-3">
+            <div class="stat-dark">
+              <div class="big-stat hot-grad">9.20 °C</div>
+              <div class="stat-sub">Ward spread (2022–2026)</div>
+              <p>From <strong>38.61 °C</strong> in W197 Patpar Ganj up to <strong>47.81 °C</strong> in W126 Isapur.</p>
+            </div>
+            <div class="stat-dark">
+              <div class="big-stat green-grad">R² = 0.40</div>
+              <div class="stat-sub">Green cover vs. heat (n=252)</div>
+              <p>Greenness explains ~40% of ward heat variation — clear link, <em>not</em> the whole story.</p>
+            </div>
+            <div class="stat-dark">
+              <div class="big-stat amber-grad">13.8%</div>
+              <div class="stat-sub">Persistent hot-spot land</div>
+              <p><strong>205.5 km²</strong> stayed in Delhi's hottest 20% in at least 4 of 5 summers (<strong>8.6%</strong> all 5).</p>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">4 / 20</div></section><section class="slide slide-light" data-slide="5" aria-label="Slide 5: How It Works: 7-Step Pipeline"><div class="slide-inner">
+          <div class="eyebrow">04 • Architecture</div>
+          <h2 class="slide-title">How It Works: From Orbit to Interactive Web Map</h2>
+          <div class="diagram-box"><svg viewBox="0 0 1140 220" class="chart-svg" role="img" aria-label="7-step data pipeline diagram">
+      <defs>
+        <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+          <polygon points="0 0, 8 3.5, 0 7" fill="#64748b" />
+        </marker>
+      </defs>
+      
+          <rect x="6" y="42" width="136" height="134" rx="12" fill="#1e3a5f" />
+          <circle cx="32" cy="68" r="14" fill="rgba(255,255,255,0.2)" />
+          <text x="32" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1</text>
+          <text x="74.0" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Landsat 8 &amp; 9</text>
+          <text x="74.0" y="134" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">151 scenes</text>
+          <text x="74.0" y="151" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">2022–2026</text>
+        <line x1="146" y1="109.0" x2="165" y2="109.0" stroke="#64748b" stroke-width="3" marker-end="url(#arrowHead)" />
+          <rect x="171" y="42" width="136" height="134" rx="12" fill="#2c5f8a" />
+          <circle cx="197" cy="68" r="14" fill="rgba(255,255,255,0.2)" />
+          <text x="197" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2</text>
+          <text x="239.0" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Cloud Mask</text>
+          <text x="239.0" y="134" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">QA_PIXEL bits</text>
+          <text x="239.0" y="151" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">0–5 + RADSAT</text>
+        <line x1="311" y1="109.0" x2="330" y2="109.0" stroke="#64748b" stroke-width="3" marker-end="url(#arrowHead)" />
+          <rect x="336" y="42" width="136" height="134" rx="12" fill="#2c7bb6" />
+          <circle cx="362" cy="68" r="14" fill="rgba(255,255,255,0.2)" />
+          <text x="362" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3</text>
+          <text x="404.0" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">LST &amp; NDVI</text>
+          <text x="404.0" y="134" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">Scale first,</text>
+          <text x="404.0" y="151" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">then °C &amp; NDVI</text>
+        <line x1="476" y1="109.0" x2="495" y2="109.0" stroke="#64748b" stroke-width="3" marker-end="url(#arrowHead)" />
+          <rect x="501" y="42" width="136" height="134" rx="12" fill="#1b7837" />
+          <circle cx="527" cy="68" r="14" fill="rgba(255,255,255,0.2)" />
+          <text x="527" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4</text>
+          <text x="569.0" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Summer Median</text>
+          <text x="569.0" y="134" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">Apr–Jun pass</text>
+          <text x="569.0" y="151" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">composite</text>
+        <line x1="641" y1="109.0" x2="660" y2="109.0" stroke="#64748b" stroke-width="3" marker-end="url(#arrowHead)" />
+          <rect x="666" y="42" width="136" height="134" rx="12" fill="#d97706" />
+          <circle cx="692" cy="68" r="14" fill="rgba(255,255,255,0.2)" />
+          <text x="692" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">5</text>
+          <text x="734.0" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Persistence</text>
+          <text x="734.0" y="134" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">Top 20% in</text>
+          <text x="734.0" y="151" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">4–5 of 5 yrs</text>
+        <line x1="806" y1="109.0" x2="825" y2="109.0" stroke="#64748b" stroke-width="3" marker-end="url(#arrowHead)" />
+          <rect x="831" y="42" width="136" height="134" rx="12" fill="#d7191c" />
+          <circle cx="857" cy="68" r="14" fill="rgba(255,255,255,0.2)" />
+          <text x="857" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">6</text>
+          <text x="899.0" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Ward Means</text>
+          <text x="899.0" y="134" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">252 areas,</text>
+          <text x="899.0" y="151" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">no water</text>
+        <line x1="971" y1="109.0" x2="990" y2="109.0" stroke="#64748b" stroke-width="3" marker-end="url(#arrowHead)" />
+          <rect x="996" y="42" width="136" height="134" rx="12" fill="#0f172a" />
+          <circle cx="1022" cy="68" r="14" fill="rgba(255,255,255,0.2)" />
+          <text x="1022" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">7</text>
+          <text x="1064.0" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Web Map</text>
+          <text x="1064.0" y="134" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">GitHub Pages</text>
+          <text x="1064.0" y="151" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.88)">$0 hosting</text>
+        
+    </svg></div>
+          <div class="grid-3 compact-top">
+            <div class="mini-card">
+              <h3>Google Earth Engine (Steps 1–6)</h3>
+              <p>Processes 151 Landsat scenes in the cloud for free — zero massive downloads to a laptop.</p>
+            </div>
+            <div class="mini-card">
+              <h3>Python Stdlib (Prep &amp; QA)</h3>
+              <p>Validates all 252 rows, simplifies boundaries 46× smaller than raw GeoJSON, and checks geometry integrity.</p>
+            </div>
+            <div class="mini-card">
+              <h3>Leaflet + GitHub Pages (Step 7)</h3>
+              <p>Zero-build static site with OpenStreetMap tiles, search, modals, and shareable ward URLs.</p>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">5 / 20</div></section><section class="slide slide-light" data-slide="6" aria-label="Slide 6: Verified Open Datasets"><div class="slide-inner">
+          <div class="eyebrow">05 • Data Sources &amp; Licences</div>
+          <h2 class="slide-title">100% Open, Verified, Zero-Cost Inputs</h2>
+          <table class="deck-table">
+            <thead>
+              <tr><th>Dataset</th><th>Exact ID / Source</th><th>Role in Project</th><th>Licence</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>USGS Landsat 8</strong><br/><span class="tbl-sub">Collection 2, Tier 1, L2</span></td>
+                <td><code>LANDSAT/LC08/C02/T1_L2</code></td>
+                <td>Thermal (<code>ST_B10</code>) &amp; optical (<code>SR_B4/B5</code>), 77 scenes</td>
+                <td><span class="pill-green">Public Domain</span></td>
+              </tr>
+              <tr>
+                <td><strong>USGS Landsat 9</strong><br/><span class="tbl-sub">Collection 2, Tier 1, L2</span></td>
+                <td><code>LANDSAT/LC09/C02/T1_L2</code></td>
+                <td>Identical bands; doubles revisit rate, 74 scenes</td>
+                <td><span class="pill-green">Public Domain</span></td>
+              </tr>
+              <tr>
+                <td><strong>geoBoundaries ADM1</strong><br/><span class="tbl-sub">v6.0.0 • William &amp; Mary</span></td>
+                <td><code>WM/geoLab/geoBoundaries/600/ADM1</code></td>
+                <td>NCT of Delhi outline (~1,487 km²) for p80 cutoff</td>
+                <td><span class="pill-blue">CC BY 4.0</span></td>
+              </tr>
+              <tr>
+                <td><strong>Delhi Wards (2022)</strong><br/><span class="tbl-sub">GSDL via Bharatlas</span></td>
+                <td><code>wards_delhi</code> (2022 delimitation)</td>
+                <td>250 MCD wards + NDMC + Delhi Cantt (252 polygons)</td>
+                <td><span class="pill-blue">CC BY 4.0</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="slide-footnote">Every dataset ID, band, scale factor, and licence was checked directly inside Earth Engine and Bharatlas — zero invented IDs.</p>
+        </div><div class="slide-num-tag">6 / 20</div></section><section class="slide slide-light" data-slide="7" aria-label="Slide 7: Cloud Masking &amp; Scaling Formulas"><div class="slide-inner">
+          <div class="eyebrow">06 • Inside prepLandsat()</div>
+          <h2 class="slide-title">Cleaning Clouds &amp; Converting Raw Sensor Numbers</h2>
+          <div class="two-col equal">
+            <div class="panel-card">
+              <h3>Step A: Drop Bad Pixels</h3>
+              <p class="panel-lead">Bitwise mask on <code>QA_PIXEL</code> (excludes flags 0–5):</p>
+              <ul class="clean-list">
+                <li><strong>Bit 0:</strong> Fill (outside satellite swath)</li>
+                <li><strong>Bit 1:</strong> Dilated cloud edges</li>
+                <li><strong>Bit 2:</strong> High thin cirrus</li>
+                <li><strong>Bit 3:</strong> Clouds</li>
+                <li><strong>Bit 4:</strong> Cloud shadows</li>
+                <li><strong>Bit 5:</strong> Snow</li>
+              </ul>
+              <p class="panel-note">+ <code>QA_RADSAT == 0</code> drops saturated pixels &amp; preserves <code>ST_B10</code> valid mask.</p>
+            </div>
+            <div class="panel-card">
+              <h3>Step B: Official USGS Formulas</h3>
+              <div class="formula-box">
+                <div class="formula-label">1. Surface Reflectance (scale FIRST!)</div>
+                <code>SR = raw × 0.0000275 − 0.2</code>
+              </div>
+              <div class="formula-box">
+                <div class="formula-label">2. Greenness (NDVI)</div>
+                <code>NDVI = (SR_B5 − SR_B4) / (SR_B5 + SR_B4)</code>
+              </div>
+              <div class="formula-box">
+                <div class="formula-label">3. Surface Temperature (°C)</div>
+                <code>LST_C = (ST_B10 × 0.00341802 + 149.0) − 273.15</code>
+              </div>
+              <p class="panel-note">Scaling optical bands <em>before</em> NDVI is critical because of the <strong>−0.2 offset</strong>.</p>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">7 / 20</div></section><section class="slide slide-light" data-slide="8" aria-label="Slide 8: Key Scientific Choices"><div class="slide-inner">
+          <div class="eyebrow">07 • Methodological Discipline</div>
+          <h2 class="slide-title">Two Small Choices That Keep the Data Honest</h2>
+          <div class="two-col equal">
+            <div class="panel-card top-amber">
+              <h3>Why Pixel-Wise Median?</h3>
+              <p class="panel-lead">We combine ~30 clear passes each April–June using <code>.median()</code> instead of <code>.mean()</code>.</p>
+              <ul class="clean-list">
+                <li><strong>Ignores outliers:</strong> one missed cloud edge or haze spike won't pull the whole summer down.</li>
+                <li><strong>Typical summer day:</strong> represents steady surface conditions rather than a single heatwave pass.</li>
+                <li><strong>End-exclusive dates:</strong> <code>filterDate('YYYY-04-01', 'YYYY-07-01')</code> captures through June 30 cleanly.</li>
+              </ul>
+            </div>
+            <div class="panel-card top-blue">
+              <h3>How We Handle the Yamuna River</h3>
+              <p class="panel-lead"><code>QA_PIXEL Bit 7</code> flags water as <code>isWater = 1</code>.</p>
+              <ul class="clean-list">
+                <li><strong>On city maps:</strong> kept <em>visible</em> so residents immediately orient by the river corridor.</li>
+                <li><strong>In charts &amp; ward averages:</strong> <em>excluded</em> (<code>isWater &lt; 0.5</code>).</li>
+                <li><strong>Why it matters:</strong> water is cool <em>and</em> has negative NDVI — mixing it in distorts the greenery-heat trendline!</li>
+              </ul>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">8 / 20</div></section><section class="slide slide-light" data-slide="9" aria-label="Slide 9: Stage 1: 2026 City Baseline"><div class="slide-inner">
+          <div class="eyebrow">08 • Stage 1 Results (Apr–Jun 2026)</div>
+          <h2 class="slide-title">First Sanity Check: One Summer Across All of Delhi</h2>
+          <div class="two-col">
+            <div class="panel-card">
+              <h3>Land-Only Percentiles (29 Scenes)</h3>
+              <p class="panel-lead">14 Landsat 8 + 15 Landsat 9 • Area: <strong>1,486.99 km²</strong></p>
+              <table class="deck-table compact">
+                <thead><tr><th>Metric</th><th class="num">5th pct</th><th class="num">Median</th><th class="num">95th pct</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Surface Temp</strong></td><td class="num">39.32 °C</td><td class="num"><strong>43.81 °C</strong></td><td class="num">49.69 °C</td></tr>
+                  <tr><td><strong>Greenness (NDVI)</strong></td><td class="num">0.13</td><td class="num"><strong>0.28</strong></td><td class="num">0.56</td></tr>
+                </tbody>
+              </table>
+              <p class="panel-note">Because 90% of Delhi's land sits between 39.3–49.7 °C, we tightened the color scale to <strong>37–51 °C</strong> so neighborhoods pop visually.</p>
+            </div>
+            <div class="panel-card top-red">
+              <h3>1,500-Pixel Scatter Fit (100 m)</h3>
+              <div class="formula-box big-eq">
+                <code>LST_C = −14.225 × NDVI + 48.296</code>
+              </div>
+              <div class="inline-metrics">
+                <div><span class="im-val">R² = 0.377</span><span class="im-lbl">Variance explained</span></div>
+                <div><span class="im-val">−1.4 °C</span><span class="im-lbl">per +0.10 NDVI</span></div>
+              </div>
+              <p class="panel-note">Greenness correlates strongly with cooler surfaces — and still leaves ~62% to materials, shade, soil moisture, and water.</p>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">9 / 20</div></section><section class="slide slide-light" data-slide="10" aria-label="Slide 10: Stage 2: 6-Spot Reality Check"><div class="slide-inner">
+          <div class="eyebrow">09 • Stage 2 Ground-Truthing (300 m Circles)</div>
+          <h2 class="slide-title">Reality Check: Do Hot &amp; Cool Spots Match Real Places?</h2>
+          <div class="chart-card"><svg viewBox="0 0 1160 415" class="chart-svg" role="img" aria-label="Surface temperature of 6 Delhi reality-check spots"><line x1="318.9" y1="26" x2="318.9" y2="378" stroke="#e2e8f0" stroke-width="1"/><text x="318.9" y="400" text-anchor="middle" font-size="12" fill="#64748b">36 °C</text><line x1="426.8" y1="26" x2="426.8" y2="378" stroke="#e2e8f0" stroke-width="1"/><text x="426.8" y="400" text-anchor="middle" font-size="12" fill="#64748b">38 °C</text><line x1="534.6" y1="26" x2="534.6" y2="378" stroke="#e2e8f0" stroke-width="1"/><text x="534.6" y="400" text-anchor="middle" font-size="12" fill="#64748b">40 °C</text><line x1="642.5" y1="26" x2="642.5" y2="378" stroke="#e2e8f0" stroke-width="1"/><text x="642.5" y="400" text-anchor="middle" font-size="12" fill="#64748b">42 °C</text><line x1="750.4" y1="26" x2="750.4" y2="378" stroke="#e2e8f0" stroke-width="1"/><text x="750.4" y="400" text-anchor="middle" font-size="12" fill="#64748b">44 °C</text><line x1="858.2" y1="26" x2="858.2" y2="378" stroke="#e2e8f0" stroke-width="1"/><text x="858.2" y="400" text-anchor="middle" font-size="12" fill="#64748b">46 °C</text><line x1="966.1" y1="26" x2="966.1" y2="378" stroke="#e2e8f0" stroke-width="1"/><text x="966.1" y="400" text-anchor="middle" font-size="12" fill="#64748b">48 °C</text><text x="251" y="67" text-anchor="end" font-size="14" font-weight="600" fill="#1e293b">Lodhi Garden</text><rect x="265" y="42" width="166.1" height="40" rx="6" fill="#2c7bb6" opacity="0.9"/><text x="441.1" y="67" font-size="13.5" font-weight="700" fill="#0f172a">38.08 °C <tspan font-weight="500" fill="#64748b">(−5.73 • NDVI 0.572)</tspan></text><text x="251" y="123" text-anchor="end" font-size="14" font-weight="600" fill="#1e293b">Yamuna Biodiversity Park</text><rect x="265" y="98" width="193.6" height="40" rx="6" fill="#2c7bb6" opacity="0.9"/><text x="468.6" y="123" font-size="13.5" font-weight="700" fill="#0f172a">38.59 °C <tspan font-weight="500" fill="#64748b">(−5.22 • NDVI 0.502)</tspan></text><text x="251" y="179" text-anchor="end" font-size="14" font-weight="600" fill="#1e293b">Central Ridge Forest</text><rect x="265" y="154" width="272.3" height="40" rx="6" fill="#2c7bb6" opacity="0.9"/><text x="547.3" y="179" font-size="13.5" font-weight="700" fill="#0f172a">40.05 °C <tspan font-weight="500" fill="#64748b">(−3.76 • NDVI 0.489)</tspan></text><text x="251" y="235" text-anchor="end" font-size="14" font-weight="600" fill="#1e293b">Bawana Industrial Area</text><rect x="265" y="210" width="549.0" height="40" rx="6" fill="#d7191c" opacity="0.9"/><text x="824.0" y="235" font-size="13.5" font-weight="700" fill="#0f172a">45.18 °C <tspan font-weight="500" fill="#64748b">(+1.37 • NDVI 0.282)</tspan></text><text x="251" y="291" text-anchor="end" font-size="14" font-weight="600" fill="#1e293b">Chandni Chowk (Old Delhi)</text><rect x="265" y="266" width="552.2" height="40" rx="6" fill="#d7191c" opacity="0.9"/><text x="827.2" y="291" font-size="13.5" font-weight="700" fill="#0f172a">45.24 °C <tspan font-weight="500" fill="#64748b">(+1.43 • NDVI 0.146)</tspan></text><text x="251" y="347" text-anchor="end" font-size="14" font-weight="600" fill="#1e293b">IGI Airport (Tarmac)</text><rect x="265" y="322" width="646.6" height="40" rx="6" fill="#d7191c" opacity="0.9"/><text x="921.6" y="347" font-size="13.5" font-weight="700" fill="#0f172a">46.99 °C <tspan font-weight="500" fill="#64748b">(+3.18 • NDVI 0.210)</tspan></text><line x1="740.1" y1="20" x2="740.1" y2="380" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="6,4"/><text x="740.1" y="15" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Delhi land median: 43.81 °C</text></svg></div>
+          <div class="takeaway-strip">
+            <strong>8.91 °C spread</strong> between <strong>Lodhi Garden</strong> (irrigated trees, 38.08 °C) and <strong>IGI Airport tarmac</strong> (unshaded concrete, 46.99 °C). Bonus insight: <strong>Central Ridge</strong> (40.05 °C) is ~2 °C warmer than Lodhi Garden because natural dry forest has less summer irrigation than manicured parks; <strong>Chandni Chowk</strong> (lowest NDVI 0.146) beats tarmac because narrow lanes cast 10:30 AM shade.
+          </div>
+        </div><div class="slide-num-tag">10 / 20</div></section><section class="slide slide-light" data-slide="11" aria-label="Slide 11: Stage 3: 5-Summer Variability"><div class="slide-inner">
+          <div class="eyebrow">10 • Stage 3 (Apr–Jun 2022–2026)</div>
+          <h2 class="slide-title">Why Five Summers Beat One: A 5.25 °C Cutoff Swing</h2>
+          <div class="chart-card"><svg viewBox="0 0 1140 350" class="chart-svg" role="img" aria-label="2022 to 2026 Delhi summer surface temperature percentiles"><line x1="78" y1="285.2" x2="1020" y2="285.2" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="289.2" text-anchor="end" font-size="12.5" fill="#64748b">40 °C</text><line x1="78" y1="245.7" x2="1020" y2="245.7" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="249.7" text-anchor="end" font-size="12.5" fill="#64748b">42 °C</text><line x1="78" y1="206.2" x2="1020" y2="206.2" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="210.2" text-anchor="end" font-size="12.5" fill="#64748b">44 °C</text><line x1="78" y1="166.6" x2="1020" y2="166.6" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="170.6" text-anchor="end" font-size="12.5" fill="#64748b">46 °C</text><line x1="78" y1="127.1" x2="1020" y2="127.1" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="131.1" text-anchor="end" font-size="12.5" fill="#64748b">48 °C</text><line x1="78" y1="87.5" x2="1020" y2="87.5" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="91.5" text-anchor="end" font-size="12.5" fill="#64748b">50 °C</text><line x1="78" y1="48.0" x2="1020" y2="48.0" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="52.0" text-anchor="end" font-size="12.5" fill="#64748b">52 °C</text><line x1="114.0" y1="48" x2="114.0" y2="305" stroke="#f1f5f9" stroke-width="1"/><text x="114.0" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">2022</text><line x1="335.5" y1="48" x2="335.5" y2="305" stroke="#f1f5f9" stroke-width="1"/><text x="335.5" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">2023</text><line x1="557.0" y1="48" x2="557.0" y2="305" stroke="#f1f5f9" stroke-width="1"/><text x="557.0" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">2024</text><line x1="778.5" y1="48" x2="778.5" y2="305" stroke="#f1f5f9" stroke-width="1"/><text x="778.5" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">2025</text><line x1="1000.0" y1="48" x2="1000.0" y2="305" stroke="#f1f5f9" stroke-width="1"/><text x="1000.0" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">2026</text><line x1="78" y1="186.4" x2="1020" y2="186.4" stroke="#64748b" stroke-width="1.8" stroke-dasharray="7,5"/><text x="1030" y="190.4" font-size="11.5" font-weight="600" fill="#475569">Fixed 45 °C</text><polyline points="114.0,106.1 335.5,150.6 557.0,78.8 778.5,170.4 1000.0,93.7" fill="none" stroke="#7f1d1d" stroke-width="3.5" stroke-dasharray="6,4"/><circle cx="114.0" cy="106.1" r="5.5" fill="#7f1d1d" stroke="#ffffff" stroke-width="2"/><text x="114.0" y="95.1" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">49.06°</text><circle cx="335.5" cy="150.6" r="5.5" fill="#7f1d1d" stroke="#ffffff" stroke-width="2"/><text x="335.5" y="139.6" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">46.81°</text><circle cx="557.0" cy="78.8" r="5.5" fill="#7f1d1d" stroke="#ffffff" stroke-width="2"/><text x="557.0" y="67.8" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">50.44°</text><circle cx="778.5" cy="170.4" r="5.5" fill="#7f1d1d" stroke="#ffffff" stroke-width="2"/><text x="778.5" y="159.4" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">45.81°</text><circle cx="1000.0" cy="93.7" r="5.5" fill="#7f1d1d" stroke="#ffffff" stroke-width="2"/><text x="1000.0" y="82.7" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">49.69°</text><text x="1030" y="97.7" font-size="12" font-weight="700" fill="#7f1d1d">p95 (Extreme)</text><polyline points="114.0,170.4 335.5,214.9 557.0,133.2 778.5,237.0 1000.0,150.6" fill="none" stroke="#d7191c" stroke-width="3.5" /><circle cx="114.0" cy="170.4" r="5.5" fill="#d7191c" stroke="#ffffff" stroke-width="2"/><text x="114.0" y="159.4" text-anchor="middle" font-size="12" font-weight="700" fill="#d7191c">45.81°</text><circle cx="335.5" cy="214.9" r="5.5" fill="#d7191c" stroke="#ffffff" stroke-width="2"/><text x="335.5" y="203.9" text-anchor="middle" font-size="12" font-weight="700" fill="#d7191c">43.56°</text><circle cx="557.0" cy="133.2" r="5.5" fill="#d7191c" stroke="#ffffff" stroke-width="2"/><text x="557.0" y="122.2" text-anchor="middle" font-size="12" font-weight="700" fill="#d7191c">47.69°</text><circle cx="778.5" cy="237.0" r="5.5" fill="#d7191c" stroke="#ffffff" stroke-width="2"/><text x="778.5" y="226.0" text-anchor="middle" font-size="12" font-weight="700" fill="#d7191c">42.44°</text><circle cx="1000.0" cy="150.6" r="5.5" fill="#d7191c" stroke="#ffffff" stroke-width="2"/><text x="1000.0" y="139.6" text-anchor="middle" font-size="12" font-weight="700" fill="#d7191c">46.81°</text><text x="1030" y="154.6" font-size="12" font-weight="700" fill="#d7191c">p80 (Top-20%)</text><polyline points="114.0,219.8 335.5,259.3 557.0,195.1 778.5,276.5 1000.0,209.9" fill="none" stroke="#e67e22" stroke-width="3.5" /><circle cx="114.0" cy="219.8" r="5.5" fill="#e67e22" stroke="#ffffff" stroke-width="2"/><text x="114.0" y="238.8" text-anchor="middle" font-size="12" font-weight="700" fill="#e67e22">43.31°</text><circle cx="335.5" cy="259.3" r="5.5" fill="#e67e22" stroke="#ffffff" stroke-width="2"/><text x="335.5" y="278.3" text-anchor="middle" font-size="12" font-weight="700" fill="#e67e22">41.31°</text><circle cx="557.0" cy="195.1" r="5.5" fill="#e67e22" stroke="#ffffff" stroke-width="2"/><text x="557.0" y="214.1" text-anchor="middle" font-size="12" font-weight="700" fill="#e67e22">44.56°</text><circle cx="778.5" cy="276.5" r="5.5" fill="#e67e22" stroke="#ffffff" stroke-width="2"/><text x="778.5" y="295.5" text-anchor="middle" font-size="12" font-weight="700" fill="#e67e22">40.44°</text><circle cx="1000.0" cy="209.9" r="5.5" fill="#e67e22" stroke="#ffffff" stroke-width="2"/><text x="1000.0" y="228.9" text-anchor="middle" font-size="12" font-weight="700" fill="#e67e22">43.81°</text><text x="1030" y="213.9" font-size="12" font-weight="700" fill="#e67e22">p50 (Median)</text></svg></div>
+          <div class="takeaway-strip">
+            2025's <strong>95th percentile</strong> (45.81 °C) only matched 2022's <strong>80th percentile</strong> (45.81 °C) and stayed <strong>1.88 °C cooler</strong> than 2024's top-20% cutoff (47.69 °C). A fixed <code>&gt;45 °C</code> rule would fail across years — so we flag the <strong>top 20% hottest land pixels relative to each summer</strong>.
+          </div>
+        </div><div class="slide-num-tag">11 / 20</div></section><section class="slide slide-dark" data-slide="12" aria-label="Slide 12: Where Heat Persists (2022–2026)"><div class="slide-inner">
+          <div class="eyebrow light">11 • Persistent Hot Spots (4–5 of 5 Summers)</div>
+          <h2 class="slide-title white">Two-Thirds Stay Cool; 8.6% Bake Every Single Summer</h2>
+          <div class="persist-bar-wrap">
+            <div class="persist-bar">
+              <div class="seg seg-never" style="width:66.7%"><span>66.7% Never in top 20%</span></div>
+              <div class="seg seg-some" style="width:19.5%"><span>19.5% 1–3 yrs</span></div>
+              <div class="seg seg-four" style="width:5.2%"></div>
+              <div class="seg seg-five" style="width:8.6%"><span>8.6%</span></div>
+            </div>
+            <div class="persist-legend">
+              <span><strong>990.3 km²</strong> never top-20%</span>
+              <span><strong>288.8 km²</strong> occasional (1–3 summers)</span>
+              <span><strong>78.1 km²</strong> 4 of 5 summers</span>
+              <span><strong>127.4 km²</strong> all 5 summers</span>
+            </div>
+          </div>
+          <div class="grid-3 compact-top">
+            <div class="stat-dark small">
+              <div class="zone-chip">SW Fringe</div>
+              <h3>Far Southwest Delhi</h3>
+              <p><strong>Jaffarpur Kalan, Isapur, Kazipur, Dhansa, Mitraon.</strong> Flat open farmland dry after the spring wheat harvest — proving hot surface ≠ dense slum.</p>
+            </div>
+            <div class="stat-dark small">
+              <div class="zone-chip">West Belt</div>
+              <h3>Kanjhawala – Mundka</h3>
+              <p><strong>Tikri Kalan, Nangloi, Mundka corridor.</strong> Industrial yards, freight plots &amp; bare land, while nearby Rohini &amp; Paschim Vihar stay cooler.</p>
+            </div>
+            <div class="stat-dark small">
+              <div class="zone-chip">Aviation</div>
+              <h3>IGI Airport Tarmac</h3>
+              <p>A crisp <strong>5/5 solid red rectangle</strong> every summer. 52.4% of our Terminal 3 circle persists in the top 20% (5-yr mean: <strong>46.20 °C</strong>).</p>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">12 / 20</div></section><section class="slide slide-light" data-slide="13" aria-label="Slide 13: Stage 4: All 252 Wards Mapped"><div class="slide-inner">
+          <div class="eyebrow">12 • Stage 4 Visual Output</div>
+          <h2 class="slide-title">All 252 Delhi Wards: Surface Heat vs. Green Cover</h2>
+          <div class="map-frame">
+            <img src="../images/delhi_ward_heat_map_2022_2026.svg" alt="Side-by-side map of Delhi 252 wards colored by 5-year mean surface temperature and greenness NDVI" />
+          </div>
+          <p class="slide-footnote">Direct vector output generated from our 252-ward CSV + GSDL 2022 shapefile (CC BY 4.0). Notice how the blue-green south and central belts mirror the red-tan west and southwest.</p>
+        </div><div class="slide-num-tag">13 / 20</div></section><section class="slide slide-light" data-slide="14" aria-label="Slide 14: Ward-Level Relationship"><div class="slide-inner">
+          <div class="eyebrow">13 • Statistical Check Across Wards (n = 252)</div>
+          <h2 class="slide-title">The Cooling Link Holds at Ward Scale: R² = 0.399</h2>
+          <div class="chart-card"><svg viewBox="0 0 1120 405" class="chart-svg" role="img" aria-label="Scatter plot of NDVI versus surface temperature for all 252 Delhi areas"><line x1="128.1" y1="32" x2="128.1" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="128.1" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.10</text><line x1="253.3" y1="32" x2="253.3" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="253.3" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.15</text><line x1="378.6" y1="32" x2="378.6" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="378.6" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.20</text><line x1="503.8" y1="32" x2="503.8" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="503.8" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.25</text><line x1="629.1" y1="32" x2="629.1" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="629.1" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.30</text><line x1="754.3" y1="32" x2="754.3" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="754.3" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.35</text><line x1="879.6" y1="32" x2="879.6" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="879.6" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.40</text><line x1="1004.9" y1="32" x2="1004.9" y2="345" stroke="#f1f5f9" stroke-width="1"/><text x="1004.9" y="367" text-anchor="middle" font-size="12" fill="#64748b">0.45</text><line x1="78" y1="345.0" x2="1080" y2="345.0" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="349.0" text-anchor="end" font-size="12" fill="#64748b">38 °C</text><line x1="78" y1="285.4" x2="1080" y2="285.4" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="289.4" text-anchor="end" font-size="12" fill="#64748b">40 °C</text><line x1="78" y1="225.8" x2="1080" y2="225.8" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="229.8" text-anchor="end" font-size="12" fill="#64748b">42 °C</text><line x1="78" y1="166.1" x2="1080" y2="166.1" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="170.1" text-anchor="end" font-size="12" fill="#64748b">44 °C</text><line x1="78" y1="106.5" x2="1080" y2="106.5" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="110.5" text-anchor="end" font-size="12" fill="#64748b">46 °C</text><line x1="78" y1="46.9" x2="1080" y2="46.9" stroke="#e2e8f0" stroke-width="1"/><text x="66" y="50.9" text-anchor="end" font-size="12" fill="#64748b">48 °C</text><line x1="128.1" y1="172.6" x2="1029.9" y2="279.6" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="7,5"/><circle cx="421.2" cy="52.6" r="6.5" fill="#b30000" fill-opacity="1.0" stroke="#0f172a" stroke-width="1.8"/><circle cx="446.2" cy="107.4" r="4.2" fill="#d43823" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="551.4" cy="119.9" r="4.2" fill="#e24f31" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="486.3" cy="125.3" r="4.2" fill="#e85937" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="541.4" cy="127.1" r="4.2" fill="#ea5c39" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="551.4" cy="134.2" r="4.2" fill="#f26941" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="458.8" cy="135.4" r="4.2" fill="#f36b42" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="546.4" cy="150.0" r="4.2" fill="#f67c4a" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="581.5" cy="153.9" r="4.2" fill="#f7804c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="381.1" cy="155.7" r="4.2" fill="#f7824d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="478.8" cy="156.9" r="4.2" fill="#f7834d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="243.3" cy="159.6" r="4.2" fill="#f8864f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="220.8" cy="162.3" r="4.2" fill="#f88950" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="621.6" cy="165.5" r="4.2" fill="#f88d52" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="306.0" cy="167.3" r="4.2" fill="#f98f53" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="488.8" cy="170.0" r="4.2" fill="#f99254" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="483.8" cy="171.2" r="4.2" fill="#f99355" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="230.8" cy="172.7" r="4.2" fill="#f99555" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="376.1" cy="173.9" r="4.2" fill="#fa9656" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="574.0" cy="173.9" r="4.2" fill="#fa9656" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="190.7" cy="175.1" r="4.2" fill="#fa9756" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="285.9" cy="176.6" r="4.2" fill="#fa9957" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="295.9" cy="177.8" r="4.2" fill="#fa9a58" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="203.3" cy="178.1" r="4.2" fill="#fa9a58" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="411.2" cy="179.9" r="4.2" fill="#fb9c59" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="473.8" cy="179.9" r="4.2" fill="#fb9c59" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="368.6" cy="181.9" r="4.2" fill="#fb9f5a" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="624.1" cy="182.8" r="4.2" fill="#fba05a" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="351.0" cy="184.6" r="4.2" fill="#fba25b" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="220.8" cy="184.9" r="4.2" fill="#fba25b" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="223.3" cy="185.2" r="4.2" fill="#fba25c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="546.4" cy="185.2" r="4.2" fill="#fba25c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="533.9" cy="185.8" r="4.2" fill="#fba35c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="336.0" cy="186.1" r="4.2" fill="#fca35c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="331.0" cy="186.4" r="4.2" fill="#fca45c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="215.8" cy="187.0" r="4.2" fill="#fca45d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="393.6" cy="187.6" r="4.2" fill="#fca55d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="481.3" cy="187.6" r="4.2" fill="#fca55d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="463.8" cy="187.6" r="4.2" fill="#fca55d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="358.6" cy="188.8" r="4.2" fill="#fca65d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="526.4" cy="189.4" r="4.2" fill="#fca75e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="383.6" cy="190.0" r="4.2" fill="#fca75e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="311.0" cy="190.9" r="4.2" fill="#fca85e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="190.7" cy="191.8" r="4.2" fill="#fca95f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="195.7" cy="191.8" r="4.2" fill="#fca95f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="333.5" cy="192.4" r="4.2" fill="#fcaa5f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="498.8" cy="193.3" r="4.2" fill="#fdab60" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="155.7" cy="193.6" r="4.2" fill="#fdab60" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="333.5" cy="194.2" r="4.2" fill="#fdac60" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="210.8" cy="194.5" r="4.2" fill="#fdac60" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="594.0" cy="194.5" r="4.2" fill="#fdac60" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="280.9" cy="195.1" r="4.2" fill="#fdad61" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="478.8" cy="195.4" r="4.2" fill="#fdad61" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="313.5" cy="195.7" r="4.2" fill="#fdae61" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="163.2" cy="196.3" r="4.2" fill="#fdae62" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="218.3" cy="196.5" r="4.2" fill="#fcae62" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="210.8" cy="196.5" r="4.2" fill="#fcae62" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="250.8" cy="196.5" r="4.2" fill="#fcae62" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="416.2" cy="196.8" r="4.2" fill="#fcaf63" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="378.6" cy="197.1" r="4.2" fill="#fbaf64" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="348.5" cy="197.4" r="4.2" fill="#fbaf64" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="564.0" cy="197.7" r="4.2" fill="#fbaf65" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="471.3" cy="197.7" r="4.2" fill="#fbaf65" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="476.3" cy="198.0" r="4.2" fill="#fab066" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="268.4" cy="198.0" r="4.2" fill="#fab066" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="198.2" cy="198.6" r="4.2" fill="#f9b067" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="393.6" cy="199.5" r="4.2" fill="#f8b169" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="521.4" cy="200.4" r="4.2" fill="#f7b16b" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="295.9" cy="200.7" r="4.2" fill="#f6b16c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="128.1" cy="201.0" r="4.2" fill="#f6b26d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="654.1" cy="201.6" r="4.2" fill="#f5b26e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="260.9" cy="201.6" r="4.2" fill="#f5b26e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="543.9" cy="201.9" r="4.2" fill="#f5b26f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="569.0" cy="201.9" r="4.2" fill="#f5b26f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="386.1" cy="202.2" r="4.2" fill="#f4b36f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="193.2" cy="202.8" r="4.2" fill="#f4b371" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="295.9" cy="202.8" r="4.2" fill="#f4b371" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="290.9" cy="203.1" r="4.2" fill="#f3b371" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="526.4" cy="203.1" r="4.2" fill="#f3b371" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="283.4" cy="203.4" r="4.2" fill="#f3b372" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="270.9" cy="203.7" r="4.2" fill="#f2b473" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="548.9" cy="204.0" r="4.2" fill="#f2b473" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="336.0" cy="204.0" r="4.2" fill="#f2b473" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="213.3" cy="204.6" r="4.2" fill="#f1b475" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="491.3" cy="204.9" r="4.2" fill="#f1b475" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="498.8" cy="204.9" r="4.2" fill="#f1b475" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="481.3" cy="205.2" r="4.2" fill="#f0b576" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="493.8" cy="205.5" r="4.2" fill="#f0b577" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="388.6" cy="205.5" r="4.2" fill="#f0b577" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="278.4" cy="205.8" r="4.2" fill="#efb577" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="190.7" cy="205.8" r="4.2" fill="#efb577" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="225.8" cy="205.8" r="4.2" fill="#efb577" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="538.9" cy="205.8" r="4.2" fill="#efb577" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="351.0" cy="206.1" r="4.2" fill="#efb578" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="175.7" cy="206.1" r="4.2" fill="#efb578" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="223.3" cy="206.1" r="4.2" fill="#efb578" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="689.2" cy="206.7" r="4.2" fill="#eeb679" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="300.9" cy="207.3" r="4.2" fill="#edb67b" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="556.5" cy="207.3" r="4.2" fill="#edb67b" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="278.4" cy="207.6" r="4.2" fill="#edb67c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="496.3" cy="207.9" r="4.2" fill="#edb77c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="501.3" cy="207.9" r="4.2" fill="#edb77c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="270.9" cy="207.9" r="4.2" fill="#edb77c" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="446.2" cy="208.2" r="4.2" fill="#ecb77d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="413.7" cy="208.5" r="4.2" fill="#ecb77e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="170.7" cy="208.5" r="4.2" fill="#ecb77e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="356.1" cy="208.5" r="4.2" fill="#ecb77e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="278.4" cy="208.5" r="4.2" fill="#ecb77e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="533.9" cy="208.8" r="4.2" fill="#ebb77e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="664.2" cy="209.1" r="4.2" fill="#ebb77f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="230.8" cy="209.7" r="4.2" fill="#eab880" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="165.7" cy="209.7" r="4.2" fill="#eab880" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="523.9" cy="209.7" r="4.2" fill="#eab880" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="418.7" cy="210.0" r="4.2" fill="#eab881" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="709.3" cy="210.0" r="4.2" fill="#eab881" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="634.1" cy="211.2" r="4.2" fill="#e8b984" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="591.5" cy="211.5" r="4.2" fill="#e8b984" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="491.3" cy="211.5" r="4.2" fill="#e8b984" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="804.4" cy="211.5" r="6.5" fill="#e8b984" fill-opacity="1.0" stroke="#0f172a" stroke-width="1.8"/><circle cx="521.4" cy="211.8" r="4.2" fill="#e7b985" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="406.2" cy="212.0" r="4.2" fill="#e7ba86" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="508.9" cy="212.3" r="4.2" fill="#e6ba86" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="488.8" cy="212.9" r="4.2" fill="#e6ba88" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="446.2" cy="213.2" r="4.2" fill="#e5ba88" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="644.1" cy="213.8" r="4.2" fill="#e4bb8a" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="543.9" cy="213.8" r="4.2" fill="#e4bb8a" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="581.5" cy="214.1" r="4.2" fill="#e4bb8a" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="498.8" cy="215.0" r="4.2" fill="#e3bc8d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="879.6" cy="215.0" r="4.2" fill="#e3bc8d" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="403.7" cy="215.6" r="4.2" fill="#e2bc8e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="521.4" cy="215.9" r="4.2" fill="#e2bc8f" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="538.9" cy="216.5" r="4.2" fill="#e1bd90" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="473.8" cy="217.4" r="4.2" fill="#dfbd92" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="358.6" cy="217.7" r="4.2" fill="#dfbe93" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="506.4" cy="217.7" r="4.2" fill="#dfbe93" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="446.2" cy="218.0" r="4.2" fill="#dfbe93" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="348.5" cy="218.9" r="4.2" fill="#ddbf95" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="832.0" cy="219.2" r="4.2" fill="#ddbf96" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="328.5" cy="220.1" r="4.2" fill="#dcbf98" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="468.8" cy="220.7" r="4.2" fill="#dbc099" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="346.0" cy="220.7" r="4.2" fill="#dbc099" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="706.8" cy="220.7" r="4.2" fill="#dbc099" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="421.2" cy="221.0" r="4.2" fill="#dbc09a" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="453.8" cy="221.3" r="4.2" fill="#dac09b" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="571.5" cy="222.5" r="4.2" fill="#d9c19e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="518.9" cy="222.8" r="4.2" fill="#d8c19e" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="624.1" cy="223.4" r="4.2" fill="#d7c2a0" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="774.4" cy="223.7" r="4.2" fill="#d7c2a0" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="458.8" cy="223.7" r="4.2" fill="#d7c2a0" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="711.8" cy="223.7" r="4.2" fill="#d7c2a0" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="321.0" cy="224.3" r="4.2" fill="#d6c2a2" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="293.4" cy="224.3" r="4.2" fill="#d6c2a2" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="548.9" cy="224.6" r="4.2" fill="#d6c3a2" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="493.8" cy="224.9" r="4.2" fill="#d5c3a3" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="303.5" cy="224.9" r="4.2" fill="#d5c3a3" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="376.1" cy="225.2" r="4.2" fill="#d5c3a4" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="639.1" cy="225.2" r="4.2" fill="#d5c3a4" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="516.4" cy="225.2" r="4.2" fill="#d5c3a4" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="516.4" cy="225.5" r="4.2" fill="#d4c3a4" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="641.6" cy="225.5" r="4.2" fill="#d4c3a4" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="513.9" cy="226.1" r="4.2" fill="#d4c4a6" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="431.2" cy="226.1" r="4.2" fill="#d4c4a6" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="599.0" cy="226.7" r="4.2" fill="#d3c4a7" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="599.0" cy="227.3" r="4.2" fill="#d2c5a8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="376.1" cy="227.6" r="4.2" fill="#d2c5a9" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="834.5" cy="227.8" r="4.2" fill="#d1c5aa" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="458.8" cy="228.1" r="4.2" fill="#d1c5aa" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="488.8" cy="228.1" r="4.2" fill="#d1c5aa" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="516.4" cy="229.0" r="4.2" fill="#cfc6ac" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="491.3" cy="229.3" r="4.2" fill="#cfc6ad" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="433.7" cy="229.6" r="4.2" fill="#cfc6ae" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="543.9" cy="230.2" r="4.2" fill="#cec7af" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="651.6" cy="230.8" r="4.2" fill="#cdc7b1" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="779.4" cy="231.1" r="4.2" fill="#cdc7b1" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="498.8" cy="231.1" r="4.2" fill="#cdc7b1" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="609.1" cy="232.9" r="4.2" fill="#cac9b5" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="619.1" cy="233.2" r="4.2" fill="#cac9b6" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="561.5" cy="233.5" r="4.2" fill="#c9c9b7" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="579.0" cy="235.0" r="4.2" fill="#c7caba" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="609.1" cy="235.0" r="4.2" fill="#c7caba" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="381.1" cy="236.2" r="4.2" fill="#c6cbbd" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="659.2" cy="237.1" r="4.2" fill="#c4ccbf" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="801.9" cy="238.3" r="4.2" fill="#c3cdc2" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="556.5" cy="240.4" r="4.2" fill="#c0cec6" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="892.1" cy="240.7" r="4.2" fill="#c0cec7" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="721.8" cy="241.3" r="4.2" fill="#bfcfc8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="791.9" cy="241.3" r="4.2" fill="#bfcfc8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="604.0" cy="241.3" r="4.2" fill="#bfcfc8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="694.2" cy="241.6" r="4.2" fill="#becfc9" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="704.2" cy="241.9" r="4.2" fill="#becfca" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="666.7" cy="242.2" r="4.2" fill="#bdcfca" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="541.4" cy="243.1" r="4.2" fill="#bcd0cc" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="701.7" cy="243.3" r="4.2" fill="#bcd0cd" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="744.3" cy="243.3" r="4.2" fill="#bcd0cd" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="902.1" cy="243.9" r="4.2" fill="#bbd1ce" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="546.4" cy="244.2" r="4.2" fill="#bbd1cf" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="528.9" cy="244.2" r="4.2" fill="#bbd1cf" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="606.6" cy="244.5" r="4.2" fill="#bad1d0" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="513.9" cy="244.8" r="4.2" fill="#bad1d1" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="506.4" cy="245.4" r="4.2" fill="#b9d2d2" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="654.1" cy="245.7" r="4.2" fill="#b9d2d3" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="589.0" cy="246.0" r="4.2" fill="#b8d2d3" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="714.3" cy="246.0" r="4.2" fill="#b8d2d3" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="654.1" cy="247.2" r="4.2" fill="#b6d3d6" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="639.1" cy="248.1" r="4.2" fill="#b5d4d8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="574.0" cy="249.3" r="4.2" fill="#b4d4db" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="521.4" cy="249.9" r="4.2" fill="#b3d5dc" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="744.3" cy="250.2" r="4.2" fill="#b2d5dd" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="709.3" cy="250.2" r="4.2" fill="#b2d5dd" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="288.4" cy="251.1" r="4.2" fill="#b1d6df" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="696.7" cy="252.3" r="4.2" fill="#b0d7e2" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="619.1" cy="252.9" r="4.2" fill="#afd7e3" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="729.3" cy="254.7" r="4.2" fill="#acd8e7" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="619.1" cy="255.0" r="4.2" fill="#acd9e8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="774.4" cy="255.3" r="4.2" fill="#abd9e8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="554.0" cy="255.3" r="4.2" fill="#abd9e8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="599.0" cy="255.6" r="4.2" fill="#abd9e9" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="636.6" cy="258.3" r="4.2" fill="#a5d5e7" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="468.8" cy="259.7" r="4.2" fill="#a2d2e5" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="824.5" cy="259.7" r="4.2" fill="#a2d2e5" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="629.1" cy="261.5" r="4.2" fill="#9ed0e4" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="614.1" cy="262.4" r="4.2" fill="#9ccee3" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="814.5" cy="265.1" r="4.2" fill="#97cae1" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="894.6" cy="268.7" r="4.2" fill="#8fc4de" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="739.3" cy="269.3" r="4.2" fill="#8ec3dd" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="839.5" cy="271.4" r="4.2" fill="#89c0db" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="917.2" cy="271.7" r="4.2" fill="#89c0db" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="711.8" cy="272.0" r="4.2" fill="#88bfdb" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="734.3" cy="272.6" r="4.2" fill="#87beda" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="761.9" cy="273.2" r="4.2" fill="#86bdda" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="781.9" cy="274.1" r="4.2" fill="#84bcd9" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="781.9" cy="274.6" r="4.2" fill="#82bbd9" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="769.4" cy="275.5" r="4.2" fill="#80bad8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="894.6" cy="276.4" r="6.5" fill="#7fb8d7" fill-opacity="1.0" stroke="#0f172a" stroke-width="1.8"/><circle cx="809.5" cy="276.7" r="4.2" fill="#7eb8d7" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="937.2" cy="277.0" r="4.2" fill="#7db7d7" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="548.9" cy="277.9" r="4.2" fill="#7bb6d6" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="669.2" cy="279.4" r="4.2" fill="#78b3d5" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="809.5" cy="279.4" r="4.2" fill="#78b3d5" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="774.4" cy="280.6" r="4.2" fill="#76b2d4" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="691.7" cy="283.9" r="4.2" fill="#6facd1" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="837.0" cy="285.1" r="4.2" fill="#6caad0" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="786.9" cy="289.6" r="4.2" fill="#63a3cc" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="832.0" cy="289.6" r="4.2" fill="#63a3cc" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="954.8" cy="290.7" r="4.2" fill="#60a2cb" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="799.4" cy="291.9" r="4.2" fill="#5ea0ca" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="1024.9" cy="301.5" r="4.2" fill="#4991c2" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="907.2" cy="302.7" r="4.2" fill="#478fc1" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="944.7" cy="305.4" r="4.2" fill="#418bbe" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="969.8" cy="313.1" r="4.2" fill="#307eb8" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="927.2" cy="322.0" r="4.2" fill="#2c7bb6" fill-opacity="0.72" stroke="#ffffff" stroke-width="0.6"/><circle cx="827.0" cy="326.8" r="6.5" fill="#2c7bb6" fill-opacity="1.0" stroke="#0f172a" stroke-width="1.8"/><text x="435.2" y="48.6" text-anchor="start" font-size="12" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">W126 Isapur (47.81 °C)</text><text x="841.0" y="331.8" text-anchor="start" font-size="12" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">W197 Patpar Ganj (38.61 °C)</text><text x="882.6" y="298.4" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">NDMC (40.30 °C, #10 greenest)</text><text x="816.4" y="215.5" text-anchor="start" font-size="12" font-weight="700" fill="#0f172a" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">Delhi Cantt (42.48 °C, 16% persist)</text><text x="579.0" y="393" text-anchor="middle" font-size="13.5" font-weight="700" fill="#334155">5-Year Mean Green Cover (NDVI) → Greener</text><text x="20" y="188.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#334155" transform="rotate(-90 20 188.5)">5-Year Mean Surface Temp (°C)</text></svg></div>
+          <div class="takeaway-strip">
+            Linear fit: <strong><code>LST_5yr = −9.967 × NDVI + 44.78</code> (R² = 0.399)</strong> — remarkably consistent with Stage 1's pixel-level <strong>R² = 0.377</strong>. Greenness matters consistently, yet wards with similar NDVI can still differ by 3–4 °C due to open soil, shade, roofs, and river proximity.
+          </div>
+        </div><div class="slide-num-tag">14 / 20</div></section><section class="slide slide-light" data-slide="15" aria-label="Slide 15: Hottest vs. Coolest Wards"><div class="slide-inner">
+          <div class="eyebrow">14 • Ward Rankings (2022–2026 Mean)</div>
+          <h2 class="slide-title">The Extremes: Top 5 Hottest vs. Top 5 Coolest Wards</h2>
+          <div class="two-col equal">
+            <div class="panel-card top-red">
+              <h3>🔥 Top 5 Hottest (Najafgarh &amp; Narela)</h3>
+              <table class="deck-table compact">
+                <thead><tr><th>Rank</th><th>Ward</th><th class="num">LST</th><th class="num">NDVI</th><th class="num">Persist</th></tr></thead>
+                <tbody><tr><td><strong>#1</strong></td><td><strong>W126 ISAPUR</strong><br/><span class='tbl-sub'>Najafgarh Zone</span></td><td class='num'><strong>47.81 °C</strong></td><td class='num'>0.217</td><td class='num'>81.7%</td></tr><tr><td><strong>#2</strong></td><td><strong>W32 KANJHAWALA</strong><br/><span class='tbl-sub'>Narela</span></td><td class='num'><strong>45.97 °C</strong></td><td class='num'>0.227</td><td class='num'>52.4%</td></tr><tr><td><strong>#3</strong></td><td><strong>W125 CHHAWALA</strong><br/><span class='tbl-sub'>Najafgarh Zone</span></td><td class='num'><strong>45.55 °C</strong></td><td class='num'>0.269</td><td class='num'>46.9%</td></tr><tr><td><strong>#4</strong></td><td><strong>W34 NANGLOI</strong><br/><span class='tbl-sub'>Narela</span></td><td class='num'><strong>45.37 °C</strong></td><td class='num'>0.243</td><td class='num'>38.4%</td></tr><tr><td><strong>#5</strong></td><td><strong>W127 NAJAFGARH</strong><br/><span class='tbl-sub'>Najafgarh Zone</span></td><td class='num'><strong>45.31 °C</strong></td><td class='num'>0.265</td><td class='num'>31.0%</td></tr></tbody>
+              </table>
+            </div>
+            <div class="panel-card top-blue">
+              <h3>🌿 Top 5 Coolest (South &amp; Yamuna)</h3>
+              <table class="deck-table compact">
+                <thead><tr><th>Rank</th><th>Ward</th><th class="num">LST</th><th class="num">NDVI</th><th class="num">Persist</th></tr></thead>
+                <tbody><tr><td><strong>#252</strong></td><td><strong>W197 PATPAR GANJ</strong><br/><span class='tbl-sub'>Shahdara South Zone</span></td><td class='num'><strong>38.61 °C</strong></td><td class='num'>0.379</td><td class='num'>0.0%</td></tr><tr><td><strong>#251</strong></td><td><strong>W150 GREEN PARK</strong><br/><span class='tbl-sub'>South Zone</span></td><td class='num'><strong>38.77 °C</strong></td><td class='num'>0.419</td><td class='num'>0.0%</td></tr><tr><td><strong>#250</strong></td><td><strong>W148 HAUZ KHAS</strong><br/><span class='tbl-sub'>South Zone</span></td><td class='num'><strong>39.07 °C</strong></td><td class='num'>0.436</td><td class='num'>0.0%</td></tr><tr><td><strong>#249</strong></td><td><strong>W155 MEHRAULI</strong><br/><span class='tbl-sub'>South Zone</span></td><td class='num'><strong>39.33 °C</strong></td><td class='num'>0.426</td><td class='num'>0.0%</td></tr><tr><td><strong>#248</strong></td><td><strong>W172 CHIRAG DELHI</strong><br/><span class='tbl-sub'>South Zone</span></td><td class='num'><strong>39.42 °C</strong></td><td class='num'>0.411</td><td class='num'>0.0%</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="takeaway-strip">
+            <strong>Non-MCD Areas:</strong> <strong>NDMC</strong> ranks <strong>#234</strong> of 252 (40.30 °C, <strong>#10 greenest</strong>, 0.3% persistent). <strong>Delhi Cantonment</strong> ranks <strong>#119</strong> (42.48 °C, #24 greenest, <strong>16.0% persistent</strong> — forested ridge meets airport edge). Median of all 252 areas: <strong>42.39 °C</strong>.
+          </div>
+        </div><div class="slide-num-tag">15 / 20</div></section><section class="slide slide-light" data-slide="16" aria-label="Slide 16: 14 Zones Compared"><div class="slide-inner">
+          <div class="eyebrow">15 • Zone-Level Summary (All 252 Areas)</div>
+          <h2 class="slide-title">How Delhi's 14 Zones &amp; Local Bodies Compare</h2>
+          <div class="chart-card tall"><svg viewBox="0 0 1160 455" class="chart-svg" role="img" aria-label="Average surface temperature across Delhi 14 zones and local bodies"><line x1="311.6" y1="10" x2="311.6" y2="424" stroke="#e2e8f0" stroke-width="1"/><text x="311.6" y="443" text-anchor="middle" font-size="11.5" fill="#64748b">40 °C</text><line x1="464.7" y1="10" x2="464.7" y2="424" stroke="#e2e8f0" stroke-width="1"/><text x="464.7" y="443" text-anchor="middle" font-size="11.5" fill="#64748b">41 °C</text><line x1="617.8" y1="10" x2="617.8" y2="424" stroke="#e2e8f0" stroke-width="1"/><text x="617.8" y="443" text-anchor="middle" font-size="11.5" fill="#64748b">42 °C</text><line x1="770.9" y1="10" x2="770.9" y2="424" stroke="#e2e8f0" stroke-width="1"/><text x="770.9" y="443" text-anchor="middle" font-size="11.5" fill="#64748b">43 °C</text><line x1="924.1" y1="10" x2="924.1" y2="424" stroke="#e2e8f0" stroke-width="1"/><text x="924.1" y="443" text-anchor="middle" font-size="11.5" fill="#64748b">44 °C</text><text x="223" y="33" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Narela (n=16)</text><rect x="235" y="18" width="659.2" height="22" rx="4" fill="#b30000"/><text x="902.2" y="33" font-size="12" font-weight="700" fill="#0f172a">43.80 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.260 • 13.9% persist</tspan></text><text x="223" y="62" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Najafgarh Zone (n=22)</text><rect x="235" y="47" width="577.1" height="22" rx="4" fill="#de482c"/><text x="820.1" y="62" font-size="12" font-weight="700" fill="#0f172a">43.27 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.251 • 11.4% persist</tspan></text><text x="223" y="91" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">City S.P.Zone (n=12)</text><rect x="235" y="76" width="472.0" height="22" rx="4" fill="#f98f53"/><text x="715.0" y="91" font-size="12" font-weight="700" fill="#0f172a">42.58 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.229 • 0.7% persist</tspan></text><text x="223" y="120" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Shahdara North Zone (n=35)</text><rect x="235" y="105" width="465.0" height="22" rx="4" fill="#f99354"/><text x="708.0" y="120" font-size="12" font-weight="700" fill="#0f172a">42.54 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.194 • 1.2% persist</tspan></text><text x="223" y="149" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">DELHI CANTT (n=1)</text><rect x="235" y="134" width="456.3" height="22" rx="4" fill="#fa9757"/><text x="699.3" y="149" font-size="12" font-weight="700" fill="#0f172a">42.48 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.370 • 16.0% persist</tspan></text><text x="223" y="178" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Rohini (n=23)</text><rect x="235" y="163" width="452.3" height="22" rx="4" fill="#fa9957"/><text x="695.3" y="178" font-size="12" font-weight="700" fill="#0f172a">42.45 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.223 • 1.4% persist</tspan></text><text x="223" y="207" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">West Zone (n=25)</text><rect x="235" y="192" width="430.3" height="22" rx="4" fill="#fca55d"/><text x="673.3" y="207" font-size="12" font-weight="700" fill="#0f172a">42.31 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.226 • 0.5% persist</tspan></text><text x="223" y="236" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Civil Line (n=15)</text><rect x="235" y="221" width="387.4" height="22" rx="4" fill="#ecb77e"/><text x="630.4" y="236" font-size="12" font-weight="700" fill="#0f172a">42.03 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.255 • 4.9% persist</tspan></text><text x="223" y="265" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Karolbagh (n=13)</text><rect x="235" y="250" width="379.0" height="22" rx="4" fill="#e6ba87"/><text x="622.0" y="265" font-size="12" font-weight="700" fill="#0f172a">41.98 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.262 • 0.8% persist</tspan></text><text x="223" y="294" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Shahdara South Zone (n=26)</text><rect x="235" y="279" width="363.4" height="22" rx="4" fill="#dbc099"/><text x="606.4" y="294" font-size="12" font-weight="700" fill="#0f172a">41.87 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.241 • 1.3% persist</tspan></text><text x="223" y="323" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Central Zone (n=25)</text><rect x="235" y="308" width="362.5" height="22" rx="4" fill="#dbc09a"/><text x="605.5" y="323" font-size="12" font-weight="700" fill="#0f172a">41.87 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.292 • 1.4% persist</tspan></text><text x="223" y="352" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">Keshavpuram (n=15)</text><rect x="235" y="337" width="326.2" height="22" rx="4" fill="#c3cdc2"/><text x="569.2" y="352" font-size="12" font-weight="700" fill="#0f172a">41.63 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.281 • 1.2% persist</tspan></text><text x="223" y="381" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">South Zone (n=23)</text><rect x="235" y="366" width="192.1" height="22" rx="4" fill="#67a6ce"/><text x="435.1" y="381" font-size="12" font-weight="700" fill="#0f172a">40.75 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.375 • 0.4% persist</tspan></text><text x="223" y="410" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">NEW DELHI (n=1)</text><rect x="235" y="395" width="122.5" height="22" rx="4" fill="#3783ba"/><text x="365.5" y="410" font-size="12" font-weight="700" fill="#0f172a">40.30 °C <tspan font-weight="500" fill="#64748b">• NDVI 0.406 • 0.3% persist</tspan></text></svg></div>
+        </div><div class="slide-num-tag">16 / 20</div></section><section class="slide slide-light" data-slide="17" aria-label="Slide 17: Stage 5: Interactive Web Map"><div class="slide-inner">
+          <div class="eyebrow">16 • Product Engineering</div>
+          <h2 class="slide-title">A Zero-Build Web Map Anyone Can Use in Seconds</h2>
+          <div class="grid-3">
+            <div class="panel-card top-blue">
+              <h3>46× Smaller Data</h3>
+              <p class="panel-lead">Raw GeoJSON was <strong>14.2 MB</strong> — far too slow on phones.</p>
+              <p>Our pure-Python closed-ring Douglas-Peucker script trims boundaries (~20 m tolerance) down to <strong>306.9 KB</strong> with valid RFC 7946 winding and <strong>100% CSV parity</strong>.</p>
+            </div>
+            <div class="panel-card top-green">
+              <h3>Thoughtful UX</h3>
+              <ul class="clean-list">
+                <li>3 layer toggles + live legend</li>
+                <li>Smart search (<code>NDMC</code>, <code>Cantt</code>, ward #)</li>
+                <li>Full keyboard navigation + ARIA</li>
+                <li><strong>Rankings</strong> &amp; <strong>About</strong> modals</li>
+                <li>Plain-English ward takeaway</li>
+              </ul>
+            </div>
+            <div class="panel-card top-amber">
+              <h3>Built to Share</h3>
+              <ul class="clean-list">
+                <li>Deep links: <code>#ward=150&amp;layer=ndvi_5yr</code></li>
+                <li>One-click <strong>Copy link</strong> button</li>
+                <li>Direct <strong>CSV download</strong> (29 KB)</li>
+                <li>Free zero-key OpenStreetMap tiles</li>
+                <li>Mobile-responsive layout</li>
+              </ul>
+            </div>
+          </div>
+          <p class="slide-footnote">No React, no bundler, no server costs — just <code>index.html</code>, CSS, vanilla JS, Leaflet, and GeoJSON hosted free on GitHub Pages.</p>
+        </div><div class="slide-num-tag">17 / 20</div></section><section class="slide slide-light" data-slide="18" aria-label="Slide 18: Open, Verified &amp; $0 End-to-End"><div class="slide-inner">
+          <div class="eyebrow">17 • Engineering Quality &amp; Cost Safety</div>
+          <h2 class="slide-title">Zero-Cost Open Stack — and Reproducibly Checked</h2>
+          <div class="grid-3">
+            <div class="panel-card top-green">
+              <div class="big-inline">$0</div>
+              <h3>Zero-Cost Stack</h3>
+              <p>Non-commercial Google Earth Engine, Public Domain USGS imagery, CC BY 4.0 boundaries &amp; WorldCover, self-hosted Leaflet, and GitHub Pages. Zero Cloud billing enabled.</p>
+            </div>
+            <div class="panel-card top-blue">
+              <div class="big-inline">100%</div>
+              <h3>Reproducible Integrity Checks</h3>
+              <p><code>scripts/validate_project.py</code> checks 252 CSV rows, 0 missing values, sequential ranks, 0 bad rings, 0 RFC 7946 winding errors, 504 SVG paths, and balanced JS delimiters.</p>
+            </div>
+            <div class="panel-card top-amber">
+              <div class="big-inline">PASS</div>
+              <h3>Desktop &amp; Mobile QA</h3>
+              <p>Live-tested across desktop and <code>390×844</code> mobile viewports: reclassified layers, bottom sheet, grouped search, keyboard nav, deep links, scatter plot, and OSM tiles — <strong>0 console errors</strong>.</p>
+            </div>
+          </div>
+        </div><div class="slide-num-tag">18 / 20</div></section><section class="slide slide-light" data-slide="19" aria-label="Slide 19: Honest Limitations"><div class="slide-inner">
+          <div class="eyebrow">18 • Responsible Science</div>
+          <h2 class="slide-title">What This Map Can — and Cannot — Tell You</h2>
+          <div class="grid-2x2">
+            <div class="limit-card">
+              <h3>1. Surface Temp ≠ Air Temp</h3>
+              <p>Landsat measures how hot rooftops, asphalt, soil, and tree canopies feel at <strong>~10:30 AM</strong> — not the shaded air temperature people breathe at street level.</p>
+            </div>
+            <div class="limit-card">
+              <h3>2. No Night-Time Heat</h3>
+              <p>Daytime satellite passes miss how concrete traps heat overnight — a critical driver of summer health risk when bodies can't cool down.</p>
+            </div>
+            <div class="limit-card">
+              <h3>3. No Vulnerability Index</h3>
+              <p>Hot bare farmland in Isapur is very different from a dense low-income neighborhood with tin roofs, outdoor workers, and limited water or cooling.</p>
+            </div>
+            <div class="limit-card">
+              <h3>4. Correlation ≠ Causation</h3>
+              <p><code>R² = 0.40</code> shows green cover moves strongly with cooler surfaces, but cannot prove greenery alone causes cooling (materials, density, shade &amp; water also matter).</p>
+            </div>
+          </div>
+          <p class="slide-footnote">These four caveats stay permanently visible in the README, the static SVG map, and the live web app sidebar.</p>
+        </div><div class="slide-num-tag">19 / 20</div></section><section class="slide slide-dark slide-cover" data-slide="20" aria-label="Slide 20: Explore, Fork &amp; Build v2"><div class="slide-inner">
+          <div class="cover-pill">Open Source • Ready for GitHub Pages</div>
+          <h2 class="closing-title">Explore Your Ward. Fork the Code. Build v2.</h2>
+          <div class="grid-3 compact-top">
+            <div class="stat-dark small">
+              <div class="step-num">01</div>
+              <h3>Publish &amp; Share</h3>
+              <p>Push to GitHub → enable <strong>Settings → Pages</strong> (<code>main</code>, <code>/root</code>). Send friends a direct link to their ward.</p>
+            </div>
+            <div class="stat-dark small">
+              <div class="step-num">02</div>
+              <h3>Check &amp; Remix</h3>
+              <p>Run <code>validate_project.py</code>, inspect all 4 GEE scripts, or load the CSV + shapefile straight into QGIS.</p>
+            </div>
+            <div class="stat-dark small">
+              <div class="step-num">03</div>
+              <h3>Ideas for v2</h3>
+              <p>Add 2027 imagery each summer, Hindi + English toggle, 2-ward side-by-side compare, or night-time heat datasets.</p>
+            </div>
+          </div>
+          <div class="closing-footer">
+            Code: <strong>MIT</strong> • Derived Data &amp; Maps: <strong>CC BY 4.0</strong> • Sources: USGS Landsat 8 &amp; 9 (Public Domain) • GSDL Delhi Wards via Bharatlas (CC BY 4.0)
+          </div>
+        </div><div class="slide-num-tag">20 / 20</div></section>
+    </div>
+  </main>
+
+  <div id="notes-drawer" class="notes-drawer" hidden>
+    <div class="notes-label">Speaker Notes</div>
+    <p id="notes-text" class="notes-text"></p>
+  </div>
+
+  <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+  <nav class="toolbar" aria-label="Slide controls">
+    <div class="tb-group">
+      <button type="button" class="tb-btn" id="btn-prev">← Prev</button>
+      <span id="tb-counter" class="tb-counter">1 / 20</span>
+      <button type="button" class="tb-btn" id="btn-next">Next →</button>
+      <span id="tb-title" class="tb-title"></span>
+    </div>
+    <div class="tb-group">
+      <button type="button" class="tb-btn" id="btn-grid">Grid (G)</button>
+      <button type="button" class="tb-btn" id="btn-notes">Notes (N)</button>
+      <button type="button" class="tb-btn" id="btn-print">Print / PDF</button>
+      <a class="tb-btn" href="../index.html">Open Web Map</a>
+    </div>
+  </nav>
+
+  <dialog id="grid-modal" class="grid-modal" aria-label="Slide overview">
+    <div class="grid-head">
+      <h2>All 20 Slides</h2>
+      <button type="button" class="tb-btn" id="btn-close-grid">Close</button>
+    </div>
+    <div id="grid-body" class="grid-body"></div>
+  </dialog>
+
+  <script>
+    const SLIDE_NOTES = ["Welcome to the Delhi Summer Heat Map deck. In 20 slides we pitch why neighborhood-level summer surface heat matters, walk through the exact open-source pipeline from satellite orbit to GitHub Pages, and share honest results and limitations.", "Weather forecasts give Delhi a single headline temperature, yet satellite imagery reveals a 9.20 °C spread across Delhi's 252 areas in summer daytime surface temperature.", "Our goal is civic clarity — making satellite heat data simple enough for a friend to use without instructions, yet rigorous enough for students and planners to audit.", "Here are the three headline numbers before we dive into how the pipeline works: a 9.20 °C ward spread, R² = 0.40 linking greenness to surface temperature, and 13.8% of Delhi's land persistently in the hottest fifth.", "The project flows linearly in 7 transparent steps. We built it in 5 disciplined stages so each step was verified before moving to the next.", "Notice that every single dataset is free and permissively licensed, matching our dual MIT (code) + CC BY 4.0 (data/maps) repository licence.", "A common beginner bug in Landsat Collection 2 is computing NDVI on unscaled integers, which silently corrupts NDVI because of the -0.2 offset. We scale first, mask clouds/shadows/saturation, and convert Kelvin to Celsius.", "Two tiny decisions prevent huge analytical errors: pixel-wise medians filter stray cloud noise, and separating water pixels prevents the Yamuna River from skewing the NDVI-vs-temperature correlation.", "In Stage 1 we proved our pipeline worked on April–June 2026: realistic Delhi surface temperatures with median 43.81 °C, and a clean downward linear trend showing R² = 0.377.", "Before trusting any map, we checked 6 famous Delhi places against Google Satellite imagery. Every expected cool park sat below the city median and every expected hot spot sat above it — with rich real-world nuance.", "Weather swings dramatically year to year. 2024 was brutally hot and dry (median NDVI 0.240), while 2025 was 4.1 °C cooler at the median. Using a relative per-year p80 cutoff makes persistence fair across all five summers.", "Out of 1,484.63 km² of Delhi land, 66.7% never entered the top 20% once in five years — while 205.5 km² (13.8%) persisted 4–5 summers. Crucially, the single biggest persistent patch is dry post-harvest farmland in far southwest Delhi, NOT dense central neighborhoods.", "When we average the 5-year rasters inside all 252 official 2022 boundaries (250 MCD wards plus NDMC and Delhi Cantonment), the mirror image between heat and green cover jumps straight off the page.", "Here is every single one of Delhi's 252 wards plotted against its own 5-year greenness score. Notice the outliers too: Delhi Cantonment has high greenness (0.370) yet pulls warmer because its edge touches IGI Airport.", "Every ward in the Top 10 hottest sits in Najafgarh Zone, Narela, or Samaypur Badli. Six of the ten coolest sit in South Zone, joined by Yamuna-adjacent Patpar Ganj and Lalita Park, Zakir Nagar, and leafy Civil Lines.", "Rolling up to Delhi's 12 MCD zones plus NDMC and Delhi Cantonment shows a 3.50 °C gap between Narela (43.80 °C) and New Delhi / NDMC (40.30 °C).", "We deliberately avoided complex frameworks so any student or civic volunteer can edit the map in Notepad and host it free on GitHub Pages forever.", "During live QA we caught and fixed real bugs — replacing a watermarked CARTO basemap with OpenStreetMap tiles, self-hosting Leaflet, adding NDMC/locality search, and fixing mobile bottom-sheet usability.", "Credibility comes from stating clearly what your tool does NOT measure. These limits help residents and planners avoid over-interpreting daytime surface temperature.", "Thank you! Everything is ready to publish on GitHub Pages for free. In v2, the community can refresh the dataset every summer, add Hindi localization, or layer night-time heat and vulnerability data."];
+    const SLIDE_TITLES = ["Cover: Delhi Summer Heat Map", "The Problem: Uneven Summer Heat", "Who It's Built For", "The Headline Answer", "How It Works: 7-Step Pipeline", "Verified Open Datasets", "Cloud Masking & Scaling Formulas", "Key Scientific Choices", "Stage 1: 2026 City Baseline", "Stage 2: 6-Spot Reality Check", "Stage 3: 5-Summer Variability", "Where Heat Persists (2022–2026)", "Stage 4: All 252 Wards Mapped", "Ward-Level Relationship", "Hottest vs. Coolest Wards", "14 Zones Compared", "Stage 5: Interactive Web Map", "Open, Verified & $0 End-to-End", "Honest Limitations", "Explore, Fork & Build v2"];
+    const slides = [...document.querySelectorAll('.slide')];
+    const total = slides.length;
+    const scaler = document.getElementById('deck-scaler');
+    const counterEl = document.getElementById('tb-counter');
+    const titleEl = document.getElementById('tb-title');
+    const progressEl = document.getElementById('progress-fill');
+    const notesDrawer = document.getElementById('notes-drawer');
+    const notesText = document.getElementById('notes-text');
+    const gridModal = document.getElementById('grid-modal');
+    const gridBody = document.getElementById('grid-body');
+
+    let current = 0;
+
+    function fitDeck() {
+      const availW = window.innerWidth - 28;
+      const availH = window.innerHeight - 52 - 20;
+      const scale = Math.min(availW / 1280, availH / 720, 1.35);
+      scaler.style.transform = `scale(${Math.max(0.25, scale)})`;
+    }
+
+    function showSlide(idx, updateHash = true) {
+      current = Math.max(0, Math.min(total - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('is-active', i === current));
+      counterEl.textContent = `${current + 1} / ${total}`;
+      titleEl.textContent = SLIDE_TITLES[current];
+      progressEl.style.width = `${((current + 1) / total) * 100}%`;
+      notesText.textContent = SLIDE_NOTES[current];
+      if (updateHash) {
+        history.replaceState(null, '', `#slide=${current + 1}`);
+      }
+      gridBody.querySelectorAll('.grid-item').forEach((btn, i) => {
+        btn.classList.toggle('is-current', i === current);
+      });
+    }
+
+    function buildGrid() {
+      gridBody.innerHTML = '';
+      SLIDE_TITLES.forEach((title, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'grid-item' + (i === current ? ' is-current' : '');
+        btn.innerHTML = `<div class="grid-num">Slide ${i + 1}</div><div class="grid-name"></div>`;
+        btn.querySelector('.grid-name').textContent = title;
+        btn.addEventListener('click', () => {
+          showSlide(i);
+          gridModal.close();
+        });
+        gridBody.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => showSlide(current - 1));
+    document.getElementById('btn-next').addEventListener('click', () => showSlide(current + 1));
+    document.getElementById('btn-notes').addEventListener('click', () => {
+      notesDrawer.hidden = !notesDrawer.hidden;
+    });
+    document.getElementById('btn-grid').addEventListener('click', () => {
+      buildGrid();
+      gridModal.showModal();
+    });
+    document.getElementById('btn-close-grid').addEventListener('click', () => gridModal.close());
+    gridModal.addEventListener('click', (e) => {
+      if (e.target === gridModal) gridModal.close();
+    });
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      const isInteractive = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if (gridModal.open) {
+        // Never advance slides behind the open Grid overview dialog
+        if (e.key === 'g' || e.key === 'G') {
+          gridModal.close();
+        }
+        return;
+      }
+
+      if (e.key === ' ' && isInteractive) {
+        // Let focused buttons/links handle Space natively
+        return;
+      }
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        showSlide(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        showSlide(current - 1);
+      } else if (e.key === 'Home') {
+        showSlide(0);
+      } else if (e.key === 'End') {
+        showSlide(total - 1);
+      } else if (e.key === 'n' || e.key === 'N') {
+        if (!isInteractive || tag === 'BUTTON') notesDrawer.hidden = !notesDrawer.hidden;
+      } else if (e.key === 'g' || e.key === 'G') {
+        buildGrid();
+        gridModal.showModal();
+      }
+    });
+
+    window.addEventListener('resize', fitDeck);
+
+    // Restore slide from URL hash if present
+    const m = window.location.hash.match(/slide=(\d+)/);
+    if (m) {
+      const parsed = parseInt(m[1], 10);
+      if (parsed >= 1 && parsed <= total) current = parsed - 1;
+    }
+
+    fitDeck();
+    showSlide(current, false);
+  </script>
+</body>
+</html>

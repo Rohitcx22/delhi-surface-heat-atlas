@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delhi Summer Heat Map (2022–2026)</title>
+  <meta
+    name="description"
+    content="Open-source interactive map of April–June daytime surface temperature, built-up heat, greenness (NDVI), land cover, within-ward inequality, and people exposure across 252 Delhi areas (2022–2026)."
+  />
+  <meta property="og:title" content="Delhi Summer Heat Map (2022–2026)" />
+  <meta
+    property="og:description"
+    content="Explore which parts of Delhi have the hottest surfaces, why (farmland vs. tarmac vs. dense urban), where people are most exposed, and how greenness relates to heat."
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d7191c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23fdae61'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23ffffbf'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./web/vendor/leaflet.css" />
+  <link rel="stylesheet" href="./web/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Sidebar (desktop) / Bottom Sheet (mobile) -->
+    <aside class="sidebar" id="sidebar" data-sheet="half" aria-label="Map controls and ward details">
+      <!-- Mobile sheet handle -->
+      <div class="sheet-handle-row">
+        <button type="button" class="sheet-handle-btn" id="sheet-toggle" aria-expanded="true" aria-label="Expand or collapse panel">
+          <span class="sheet-grabber" aria-hidden="true"></span>
+          <span id="sheet-label" class="sheet-label">Controls &amp; Ward Details</span>
+        </button>
+      </div>
+
+      <header class="app-header">
+        <h1>Delhi Summer Heat Map</h1>
+        <p class="subtitle">
+          April–June daytime surface heat, land cover &amp; greenness across <strong>252 Delhi areas</strong> (2022–2026).
+        </p>
+      </header>
+
+      <!-- Layer Selector -->
+      <section class="control-block" aria-label="Map layer selector">
+        <div class="control-header-row">
+          <span class="control-label">Map layer</span>
+          <div class="scale-toggle" id="scale-toggle" role="group" aria-label="Temperature color scale mode">
+            <button type="button" class="scale-btn is-active" data-scale="quantile" aria-pressed="true">Relative</button>
+            <button type="button" class="scale-btn" data-scale="absolute" aria-pressed="false">Actual °C</button>
+          </div>
+        </div>
+        <div class="layer-tabs" role="tablist" aria-label="Heat map layers">
+          <button type="button" class="layer-tab is-active" data-layer="lst_5yr" role="tab" aria-selected="true">Surface Temp</button>
+          <button type="button" class="layer-tab" data-layer="lst_builtup" role="tab" aria-selected="false">Built-Up Temp</button>
+          <button type="button" class="layer-tab" data-layer="ndvi_5yr" role="tab" aria-selected="false">Greenness</button>
+          <button type="button" class="layer-tab" data-layer="persist_pct" role="tab" aria-selected="false">Persistent Heat</button>
+          <button type="button" class="layer-tab layer-tab-wide" data-layer="exposure" role="tab" aria-selected="false">People Exposure (Screening)</button>
+        </div>
+      </section>
+
+      <!-- Grouped Search + Geolocation -->
+      <section class="control-block search-block" aria-label="Search wards and localities">
+        <label class="control-label" for="ward-search">Find your ward, locality, metro, or pincode</label>
+        <div class="search-row">
+          <div class="search-wrap">
+            <input
+              id="ward-search"
+              type="search"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="search-results"
+              aria-autocomplete="list"
+              aria-activedescendant=""
+              placeholder="Try Lajpat Nagar, 110001, NDMC, 126..."
+              autocomplete="off"
+            />
+            <div id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+          <button type="button" class="loc-btn" id="btn-locate" title="Find the ward at your current location (stays in your browser)">
+            📍 My area
+          </button>
+        </div>
+        <p id="loc-status" class="loc-status" role="status" hidden></p>
+      </section>
+
+      <!-- Action Pills -->
+      <nav class="quick-bar" aria-label="Tools and quick explore">
+        <button type="button" class="chip" id="btn-open-browser">All 252</button>
+        <button type="button" class="chip" id="btn-open-charts">Charts</button>
+        <button type="button" class="chip" id="btn-open-compare">Compare <span id="compare-count" hidden>0</span></button>
+        <button type="button" class="chip" id="btn-toggle-pins" aria-pressed="false">6 Check Pins</button>
+        <button type="button" class="chip chip-muted" id="btn-reset-view" hidden>Reset</button>
+      </nav>
+
+      <!-- Selected Ward Info Card -->
+      <section id="info-card" class="info-card" aria-live="polite"></section>
+
+      <!-- Always-Visible Framing & Limitations -->
+      <section class="caveat-box" aria-label="Important limitations">
+        <strong>Surface heat ≠ heat felt by people:</strong>
+        Shows ~10:30 AM daytime <em>surface</em> temperature—not air temperature or night-time heat. Delhi's hottest land is often dry farmland &amp; airport tarmac, not dense homes.
+      </section>
+
+      <!-- Footer -->
+      <footer class="sidebar-footer">
+        <div class="footer-links">
+          <a href="./data/delhi_ward_heat_ranking_2022_2026.csv" download>Download CSV</a>
+          <span>•</span>
+          <button type="button" class="footer-link-btn" id="btn-open-about">About &amp; methods</button>
+          <span>•</span>
+          <a href="./slides/pitch.html">20-slide deck</a>
+        </div>
+        <p class="attribution">
+          USGS Landsat 8 &amp; 9 (Public Domain) • ESA WorldCover v200 (CC BY 4.0) • GSDL wards via <a href="https://bharatlas.com/view/wards_delhi" target="_blank" rel="noopener">Bharatlas</a> (CC BY 4.0) • Code: MIT, Data: CC BY 4.0.
+        </p>
+      </footer>
+    </aside>
+
+    <!-- Interactive Map -->
+    <main class="map-pane">
+      <div id="map" aria-label="Interactive map of 252 Delhi wards and local bodies"></div>
+      <button type="button" id="map-reset-btn" class="map-reset-btn" hidden>↺ Reset view</button>
+      <div id="map-legend" class="map-legend" aria-live="polite"></div>
+      <div id="map-status" class="map-status">Loading 252 Delhi areas…</div>
+    </main>
+  </div>
+
+  <!-- Full 252-Ward Data Browser & Zone Summary Dialog -->
+  <dialog id="browser-dialog" class="modal modal-wide" aria-labelledby="browser-title">
+    <div class="modal-header">
+      <h2 id="browser-title">Browse All 252 Delhi Areas</h2>
+      <button type="button" class="modal-close" data-close-dialog="browser-dialog" aria-label="Close data browser">×</button>
+    </div>
+    <div class="modal-tabs" role="tablist" aria-label="Browser view">
+      <button type="button" class="modal-tab is-active" id="tab-all-wards" data-browser-tab="wards" role="tab" aria-selected="true" aria-controls="browser-panel">All 252 Areas</button>
+      <button type="button" class="modal-tab" id="tab-zones" data-browser-tab="zones" role="tab" aria-selected="false" aria-controls="browser-panel">Zones &amp; Non-MCD</button>
+    </div>
+    <div class="modal-toolbar" id="browser-toolbar">
+      <input type="search" id="browser-search" placeholder="Filter by ward, zone, AC..." aria-label="Filter table" />
+      <select id="browser-zone" aria-label="Filter by zone">
+        <option value="">All zones &amp; bodies</option>
+      </select>
+      <select id="browser-sort" aria-label="Sort by lens">
+        <option value="lst_5yr:desc">Hottest land first</option>
+        <option value="exposure:desc">Most people-exposure (MCD)</option>
+        <option value="lst_builtup:desc">Hottest built-up only</option>
+        <option value="persist_pct:desc">Highest persistent %</option>
+        <option value="ndvi_5yr:desc">Greenest (NDVI) first</option>
+        <option value="lst_5yr:asc">Coolest land first</option>
+        <option value="spread:desc">Widest internal spread</option>
+      </select>
+    </div>
+    <div id="browser-panel" class="modal-body" role="tabpanel"></div>
+  </dialog>
+
+  <!-- Linked Scatter Plot & Distribution Histogram Dialog -->
+  <dialog id="charts-dialog" class="modal modal-wide" aria-labelledby="charts-title">
+    <div class="modal-header">
+      <h2 id="charts-title">Greenness vs. Heat &amp; Distribution (n = 252)</h2>
+      <button type="button" class="modal-close" data-close-dialog="charts-dialog" aria-label="Close charts">×</button>
+    </div>
+    <div id="charts-body" class="modal-body"></div>
+  </dialog>
+
+  <!-- Compare Wards Dialog -->
+  <dialog id="compare-dialog" class="modal modal-wide" aria-labelledby="compare-title">
+    <div class="modal-header">
+      <h2 id="compare-title">Compare Wards Side-by-Side</h2>
+      <button type="button" class="modal-close" data-close-dialog="compare-dialog" aria-label="Close comparison">×</button>
+    </div>
+    <div id="compare-body" class="modal-body"></div>
+  </dialog>
+
+  <!-- About & Methods Dialog -->
+  <dialog id="about-dialog" class="modal" aria-labelledby="about-title">
+    <div class="modal-header">
+      <h2 id="about-title">About, Context &amp; Methods</h2>
+      <button type="button" class="modal-close" data-close-dialog="about-dialog" aria-label="Close about dialog">×</button>
+    </div>
+    <div class="modal-body about-content">
+      <h3>Key insight: "hottest land" vs. "heat affecting people"</h3>
+      <p>
+        Delhi's hottest and most persistent surface hot spots are largely <strong>dry post-harvest farmland</strong> (such as Isapur at 82.8% cropland/bare soil), open peripheral plots, and <strong>airport tarmac</strong>—not necessarily dense homes. That is why v2 separates <strong>Built-Up Temp</strong> (ESA WorldCover built-up pixels only) and adds an opt-in <strong>People Exposure</strong> screening lens.
+      </p>
+      <h3>What this map measures</h3>
+      <p>
+        April–June daytime land surface temperature (<code>ST_B10</code>) and vegetation greenness (<code>NDVI</code>) from <strong>USGS Landsat 8 &amp; 9 Collection 2 Level-2</strong> imagery across five summers (<strong>2022–2026</strong>, 151 scenes), enriched with <strong>ESA WorldCover v200</strong> (10 m land cover, 2021). Water pixels (e.g. Yamuna River) are excluded from every ward's averages.
+      </p>
+      <h3>Persistent hot spots &amp; inequality</h3>
+      <p>
+        Each summer, the top 20% hottest land pixels in Delhi are flagged. A pixel is <strong>persistent</strong> if it lands in the top 20% in at least <strong>4 of 5 summers</strong>. A ward's <strong>0%</strong> value simply means no land inside it met that 4-of-5-summer cutoff. Within-ward inequality shows the 10th–90th percentile surface temperature range and share of land ≥ 44 °C.
+      </p>
+      <h3>Population &amp; People Exposure note</h3>
+      <p>
+        <code>Pop (GSDL 2022 file)</code> comes directly from GSDL's 2022 MCD delimitation shapefile (sum across 250 MCD wards: <strong>~16.42 million</strong>; no reference year is published in the source, and NDMC/Delhi Cantonment are blank). <strong>People Exposure</strong> is a simple transparent screening score: <code>population × max(0, ward LST − city median)</code>. It is <em>not</em> a health or vulnerability index.
+      </p>
+      <h3>Important limitations</h3>
+      <ul>
+        <li>Daytime (~10:30 AM) <strong>surface</strong> temperature ≠ air temperature.</li>
+        <li>Misses night-time heat retention and indoor heat stress.</li>
+        <li>No housing quality, age, or cooling-access vulnerability data yet.</li>
+        <li>Regression residual (<code>"warmer/cooler than greenness predicts"</code>) is an association (<span id="about-r2">—</span>), not proof that greenery alone causes cooling.</li>
+        <li>Geolocation runs strictly inside your browser; no coordinates leave your device.</li>
+      </ul>
+      <h3>Sources &amp; licences</h3>
+      <ul>
+        <li><strong>Landsat 8 &amp; 9:</strong> USGS Collection 2 Tier 1 Level 2 (Public Domain).</li>
+        <li><strong>Land cover:</strong> ESA WorldCover v200, 10 m (<strong>CC BY 4.0</strong>).</li>
+        <li><strong>Ward boundaries:</strong> GSDL, Govt of NCT of Delhi via <a href="https://bharatlas.com/view/wards_delhi" target="_blank" rel="noopener">Bharatlas</a> (<strong>CC BY 4.0</strong>).</li>
+        <li><strong>Basemap:</strong> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</li>
+        <li><strong>Project licence:</strong> MIT for code • CC BY 4.0 for derived tables, maps &amp; docs.</li>
+      </ul>
+      <div class="about-actions">
+        <a class="btn-primary" href="./data/delhi_ward_heat_ranking_2022_2026.csv" download>Download CSV (252 areas)</a>
+        <a class="btn-secondary" href="./slides/pitch.html">View 20-slide pitch deck</a>
+        <a class="btn-secondary" href="./slides/Delhi_Summer_Heat_Map_Pitch.pdf" download>Download PDF deck</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./web/vendor/leaflet.js"></script>
+  <script src="./web/app.js"></script>
+</body>
+</html>

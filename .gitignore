@@ -1,0 +1,8 @@
+# Large downloaded source files & raw unranked export (re-downloadable)
+data/raw/
+
+# Python & OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
