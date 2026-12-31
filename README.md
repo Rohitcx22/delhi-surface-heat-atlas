@@ -4,7 +4,7 @@ An open-source project exploring one question:
 
 > **Which parts of Delhi have the hottest surfaces in summer, and how is that related to green cover?**
 
-Built for residents, students, local environmental groups, and (eventually) city planners. Includes a [20-slide pitch &amp; technical walkthrough deck](slides/pitch.html) ([PDF download](slides/Delhi_Summer_Heat_Map_Pitch.pdf)) alongside the interactive web map (`index.html`).
+Built for residents, students, local environmental groups, and (eventually) city planners. **Explore the live map:** [rohitcx22.github.io/delhi-heat-map](https://rohitcx22.github.io/delhi-heat-map/) — includes a [20-slide pitch &amp; technical walkthrough deck](slides/pitch.html) ([PDF download](slides/Delhi_Summer_Heat_Map_Pitch.pdf)).
 
 ![Delhi Summer Surface Temperature and Green Cover Map (2022–2026)](images/delhi_ward_heat_map_2022_2026.svg)
 
@@ -50,9 +50,9 @@ Landsat 8 & 9 images
 - **No social or health vulnerability data.** A very hot industrial lot or bare field does not carry the same human risk as a dense, low-income residential neighbourhood with poor cooling access.
 - **Correlation ≠ causation.** Comparing temperature and NDVI shows how strongly green cover and surface temperature move together, but cannot prove that greenery alone causes the cooling (building materials, density, shade, and proximity to water also play roles).
 
-## Preview Locally & Publish Free on GitHub Pages
+## Live Map & Local Preview
 
-Both options are completely **free ($0)**:
+The map is published free on **GitHub Pages**: **[rohitcx22.github.io/delhi-heat-map](https://rohitcx22.github.io/delhi-heat-map/)**.
 
 ### Preview locally
 ```bash
@@ -60,11 +60,8 @@ python -m http.server 8000
 ```
 Then open `http://localhost:8000/` in your browser. *(A tiny local server is needed so `fetch()` can read `data/delhi_wards_2022_heat.geojson`.)*
 
-### Publish on GitHub Pages
-1. Create a public GitHub repository (e.g., `delhi-heat-map`) and push all files in this folder (`data/raw/` is excluded automatically by `.gitignore`).
-2. In your GitHub repo, open **Settings → Pages**.
-3. Under **Build and deployment**, set **Source: Deploy from a branch**, **Branch: `main`**, **Folder: `/ (root)`**, and click **Save**.
-4. After 1–2 minutes, GitHub gives you a live shareable link (`https://<your-username>.github.io/delhi-heat-map/`).
+### How it is deployed
+The site deploys directly from the `main` branch root via **Settings → Pages** (**Source: Deploy from a branch**, branch `main`, folder `/ (root)`). Push any update to `main` and it goes live in 1–2 minutes; `data/raw/` is excluded automatically by `.gitignore`.
 
 ## Project Structure
 
