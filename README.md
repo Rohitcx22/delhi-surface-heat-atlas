@@ -4,7 +4,7 @@ An open-source project exploring one question:
 
 > **Which parts of Delhi have the hottest surfaces in summer, and how is that related to green cover?**
 
-Built for residents, students, local environmental groups, and (eventually) city planners. **Explore the live map:** [rohitcx22.github.io/delhi-heat-map](https://rohitcx22.github.io/delhi-heat-map/) — includes a [20-slide pitch &amp; technical walkthrough deck](slides/pitch.html) ([PDF download](slides/Delhi_Summer_Heat_Map_Pitch.pdf)).
+Built for residents, students, local environmental groups, and (eventually) city planners. **Explore the live map:** [rohitcx22.github.io/delhi-surface-heat-altas](https://rohitcx22.github.io/delhi-surface-heat-altas/) — includes a [20-slide pitch &amp; technical walkthrough deck](slides/pitch.html) ([PDF download](slides/Delhi_Summer_Heat_Map_Pitch.pdf)).
 
 ![Delhi Summer Surface Temperature and Green Cover Map (2022–2026)](images/delhi_ward_heat_map_2022_2026.svg)
 
@@ -52,7 +52,7 @@ Landsat 8 & 9 images
 
 ## Live Map & Local Preview
 
-The map is published free on **GitHub Pages**: **[rohitcx22.github.io/delhi-heat-map](https://rohitcx22.github.io/delhi-heat-map/)**.
+The map is published free on **GitHub Pages**: **[rohitcx22.github.io/delhi-surface-heat-altas](https://rohitcx22.github.io/delhi-surface-heat-altas/)**.
 
 ### Preview locally
 ```bash
